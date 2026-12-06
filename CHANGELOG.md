@@ -1,3 +1,17 @@
+## v0.4.1 — 编码的最后一公里与体积差（2026-12-06）
+
+### 新增
+- **UTF-16 源文件**：`engine/text-file.ts` 现在识别 UTF-16LE/BE（Windows 记事本「另存为 Unicode」、部分 Keil 老工程的真实形态）。LE 可读也可写回（BOM 与中文注释字节不变），BE 只读、写回时明确拒绝——因为 BE 的行分割是双字节对齐的，按字节拼接会切坏。
+- `engine/size.ts`：构建间体积快照（`<工程>/.dsh-stm32/size.json`）。`stm32_build` 成功后记一次并在 notes 里给带正负号的差值；工程卡刷新时也会记。没有基线就说"基线已记录"，没变就写 `±0`，绝不编一个数。
+- GBK 这一层不需要新写：上游（jingyu，Apache-2.0）已有「检测 → 按行字节级拼接 → 非 ASCII 写入 GBK 时拒绝」的完整实现，本仓库保留并用原有 9 条用例继续守着（`patchUserCode` 在 GBK 文件里只改 USER CODE 块，中文注释字节不变）。
+
+### 修
+- `lineStarts()` 按单字节 `+1` 找行首：UTF-16 下换行字节是 `0a 00`，行首会落在半个字符上，插进去的第一行必然乱码。改成按编码跨 1 或 2 字节。这条是写 UTF-16 用例时当场红出来的。
+- `replaceLineRange()` 的行尾字节原来固定按 UTF-8 写，UTF-16 下会多出半个字符；现在走 `encodeText(eol, encoding)`。
+
+### 用例
+- `1212 pass / 0 fail`（新增 4 条：UTF-16LE 识别/解码、UTF-16LE 下 patch 后 BOM 与中文注释字节不变、UTF-16BE 只读、体积差的基线与正负号与坏文件降级）。
+
 ## v0.4.0 — 工程事实与可读性（2026-12-06）
 
 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT，Copyright (c) 2026 nexsjournal）吸收工程事实层与诊断可读性。

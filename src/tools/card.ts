@@ -9,6 +9,7 @@
 import { cardPath, buildCard, diffCards, readCard, writeCard } from "../engine/card.js";
 import type { CardCapability, McuCard } from "../engine/card.js";
 import type { DshContext, JsonSchema, ToolExec } from "../types.js";
+import { recordSize } from "../engine/size.js";
 import { resolveFirmwareDir } from "./project-dir.js";
 
 export const CARD_TOOL = "stm32_project_card";
@@ -171,6 +172,7 @@ export function registerCard(ctx: DshContext): void {
       const projectDir = resolution.projectDir;
       const file = typeof args["file"] === "string" && args["file"] !== "" ? args["file"] : cardPath(projectDir);
       const action = typeof args["action"] === "string" ? (args["action"] as CardAction) : "refresh";
+      let pendingSizeNote = "";
 
       if (action === "read") {
         const existing = readCard(file);
@@ -185,15 +187,26 @@ export function registerCard(ctx: DshContext): void {
       // 旧卡里的未知字段带过去，不让我们的写入抹掉别人的东西。
       if (previous?.extra !== undefined) fresh.extra = previous.extra;
       const written = writeCard(projectDir, fresh);
+      // 卡片带 image 时顺手记一次体积快照：这样「换芯片/改代码前后差多少」与工程事实在同一个动作里完成。
+      if (fresh.image !== null && (fresh.image.flash > 0 || fresh.image.ram > 0)) {
+        const artifact = fresh.artifacts.find((item) => item.kind === "elf" || item.kind === "axf");
+        const delta = recordSize(projectDir, {
+          flash: fresh.image.flash,
+          ram: fresh.image.ram,
+          ...(artifact === undefined ? {} : { artifact: artifact.path, artifactBytes: artifact.size }),
+        });
+        pendingSizeNote = delta.summary;
+      }
       const report = project(fresh, projectDir, action, written.path);
       report.written = true;
       report.changes = changes;
       report.note =
-        previous === null
+        (previous === null
           ? "第一次生成工程卡"
           : changes.length === 0
             ? "与旧卡一致（事实没变）"
-            : `相对旧卡 ${String(changes.length)} 处变化`;
+            : `相对旧卡 ${String(changes.length)} 处变化`) +
+        (pendingSizeNote === "" ? "" : "；" + pendingSizeNote);
       return report;
     },
   });

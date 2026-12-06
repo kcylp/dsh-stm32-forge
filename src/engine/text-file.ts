@@ -16,7 +16,7 @@
 
 import fs from "node:fs";
 
-export type TextEncoding = "utf8" | "utf8-bom" | "gb18030" | "unknown";
+export type TextEncoding = "utf8" | "utf8-bom" | "gb18030" | "utf16le" | "utf16be" | "unknown";
 
 export interface EncodedText {
   ok: boolean;
@@ -35,6 +35,9 @@ export interface TextFileRead {
 }
 
 const BOM_UTF8: readonly number[] = [0xef, 0xbb, 0xbf];
+/** Windows 记事本另存为「Unicode」时就是 UTF-16LE + BOM；Keil 老工程里也见得到。 */
+const BOM_UTF16LE: readonly number[] = [0xff, 0xfe];
+const BOM_UTF16BE: readonly number[] = [0xfe, 0xff];
 
 function decodesStrictly(buffer: Buffer, label: string): boolean {
   try {
@@ -47,6 +50,9 @@ function decodesStrictly(buffer: Buffer, label: string): boolean {
 
 /** 探测顺序：BOM → 严格 UTF-8 → 严格 GB18030 → 认不出。 */
 export function detectEncoding(buffer: Buffer): TextEncoding {
+  // UTF-16 必须先判：它的 BOM 与 UTF-8 不冲突，但内容里满是 0x00，落到后面会被当成「认不出」。
+  if (buffer.length >= 2 && buffer[0] === BOM_UTF16LE[0] && buffer[1] === BOM_UTF16LE[1]) return "utf16le";
+  if (buffer.length >= 2 && buffer[0] === BOM_UTF16BE[0] && buffer[1] === BOM_UTF16BE[1]) return "utf16be";
   if (buffer.length >= 3 && buffer[0] === BOM_UTF8[0] && buffer[1] === BOM_UTF8[1] && buffer[2] === BOM_UTF8[2]) {
     return "utf8-bom";
   }
@@ -60,6 +66,8 @@ export function describeEncoding(encoding: TextEncoding): string {
   if (encoding === "utf8") return "UTF-8";
   if (encoding === "utf8-bom") return "UTF-8（带 BOM）";
   if (encoding === "gb18030") return "GB18030/GBK";
+  if (encoding === "utf16le") return "UTF-16LE（带 BOM）";
+  if (encoding === "utf16be") return "UTF-16BE（带 BOM，只读）";
   return "认不出";
 }
 
@@ -70,6 +78,13 @@ export function decodeText(buffer: Buffer, encoding: TextEncoding): string {
   if (encoding === "gb18030") {
     try {
       return new TextDecoder("gb18030").decode(buffer);
+    } catch {
+      return "";
+    }
+  }
+  if (encoding === "utf16le" || encoding === "utf16be") {
+    try {
+      return new TextDecoder(encoding === "utf16le" ? "utf-16le" : "utf-16be").decode(buffer.subarray(2));
     } catch {
       return "";
     }
@@ -102,10 +117,22 @@ export function encodeText(text: string, encoding: TextEncoding): EncodedText {
     }
     return { ok: true, bytes: Buffer.from(text, "latin1"), error: "" };
   }
+  if (encoding === "utf16le") {
+    const body = Buffer.from(text, "utf16le");
+    // 写入的片段不带 BOM：BOM 在文件头，由 replaceLineRange 原字节保留。
+    return { ok: true, bytes: body, error: "" };
+  }
+  if (encoding === "utf16be") {
+    return {
+      ok: false,
+      bytes: Buffer.alloc(0),
+      error: "UTF-16BE 只支持读取、暂不支持写回：另存为 UTF-8 或 UTF-16LE 再改（BE 的行分割是双字节对齐的，按字节拼接会切坏）。",
+    };
+  }
   return {
     ok: false,
     bytes: Buffer.alloc(0),
-    error: "这个文件的编码认不出来（既不是 UTF-8 也不是 GB18030），为避免写坏不做改动。",
+    error: "这个文件的编码认不出来（既不是 UTF-8 / GB18030 / UTF-16），为避免写坏不做改动。",
   };
 }
 
@@ -132,11 +159,18 @@ export function readTextFile(absPath: string): TextFileRead {
   return { ok: true, text, encoding, eol: text.includes("\r\n") ? "\r\n" : "\n", bytes: buffer.length, error: "" };
 }
 
-/** 每个逻辑行（\n 分隔，与 text.split(/\r?\n/) 的行号一一对应）的起始字节偏移。 */
-export function lineStarts(buffer: Buffer): number[] {
+/**
+ * 每个逻辑行（\n 分隔，与 text.split(/\r?\n/) 的行号一一对应）的起始字节偏移。
+ *
+ * UTF-16 必须按双字节算：LE 的换行字节是 `0a 00`、BE 是 `00 0a`，行首都在 `0x0a` 之后
+ * 再跨一个字节。按单字节 +1 会落在半个字符上，插进去的第一行必然乱码（这就是它曾红过一次的原因）。
+ */
+export function lineStarts(buffer: Buffer, encoding: TextEncoding = "utf8"): number[] {
   const starts: number[] = [0];
+  const wide = encoding === "utf16le" || encoding === "utf16be";
   for (let index = 0; index < buffer.length; index += 1) {
-    if (buffer[index] === 0x0a) starts.push(index + 1);
+    if (buffer[index] !== 0x0a) continue;
+    starts.push(index + (wide ? 2 : 1));
   }
   return starts;
 }
@@ -155,7 +189,7 @@ export function replaceLineRange(
   eol: string,
   encoding: TextEncoding,
 ): EncodedText {
-  const starts = lineStarts(original);
+  const starts = lineStarts(original, encoding);
   const prefixEnd = starts[startLine] ?? original.length;
   const suffixStart = starts[endLine] ?? original.length;
   if (suffixStart < prefixEnd) {
@@ -168,5 +202,7 @@ export function replaceLineRange(
   }
   const body = encodeText(newLines.join(eol), encoding);
   if (!body.ok) return body;
-  return { ok: true, bytes: Buffer.concat([head, body.bytes, Buffer.from(eol, "utf8"), tail]), error: "" };
+  const eolBytes = encodeText(eol, encoding);
+  if (!eolBytes.ok) return eolBytes;
+  return { ok: true, bytes: Buffer.concat([head, body.bytes, eolBytes.bytes, tail]), error: "" };
 }
