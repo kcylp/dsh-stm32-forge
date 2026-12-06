@@ -1,0 +1,25 @@
+# lib/ 是故意入库的：dsh plugin add github:... 时 pnpm 不会替依赖跑构建，
+# 只有仓库里带着编译产物，别人才能一条命令装上。改完 src 记得 npm run build 再提交。
+*.tsbuildinfo
+.vscode
+docs/reading-guide.html
+# 依赖
+node_modules/
+
+# 本地工作流笔记（只留本机，不入库）
+/workflows/
+
+# 测试 / 调试的临时物
+*.log
+.dsh-stm32/
+.tmp-*
+.fake-stdout
+%SystemDrive%/
+
+# 编辑器与系统
+.vs/
+.idea/
+Thumbs.db
+desktop.ini
+
+# 注意：test/fixtures/ 下的夹具必须入库（含 build/Debug/CMakeCache.txt 与占位 demo.elf），不要忽略。

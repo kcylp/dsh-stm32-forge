@@ -1,0 +1,105 @@
+STM32 Forge
+Copyright 2026 kcylp and STM32 Forge contributors
+
+This product is licensed under the Apache License, Version 2.0. See the
+LICENSE file for the full text.
+
+==========================================================================
+1. Upstream projects this work is derived from
+==========================================================================
+
+STM32 Forge is a merged, refactored work. It is not a thin wrapper: source
+files were carried over, restructured, and extended. Each upstream keeps its
+own copyright and license, and every file derived from one carries its
+upstream header where the original had one.
+
+1.1 JingYu-er/dsh-stm32 (Apache License 2.0)
+    Copyright 2026 dsh-stm32 contributors
+    https://github.com/JingYu-er/dsh-stm32
+    Base of the engine: toolchain probing, .ioc transactions, CubeMX headless
+    generation, clock planning, register builds, project scaffolding, firmware
+    package installation, PDF/datasheet tooling, evidence bus and the debug
+    panel data model. Files: src/engine/**, src/data/**, src/tools/**,
+    src/commands/**, src/skill/**, client/**, assets/**, templates/**.
+
+1.2 Lylgj/dsh-stm32-toolkit (MIT License)
+    Copyright (c) 2026 Lylgj
+    https://github.com/Lylgj/dsh-stm32-toolkit
+    Absorbed for the GDB/MI debugger surface (breakpoints, watchpoints,
+    memory, disassembly, stack frames, variables), the J-Link backend, Keil
+    uVision project parsing (uvprojx) with UV4 command-line builds, and ELF
+    symbol/section inspection.
+
+1.3 Airls-bubble/dsh-plugin-stm32-workbench (MIT License)
+    Copyright (c) 2026 nexsjournal
+    https://github.com/Airls-bubble/dsh-plugin-stm32-workbench
+    Absorbed for the tool-independent project card (mcu.json), the
+    feature-contract view (code <-> human-readable capabilities), structured
+    compile diagnostics, encoding-aware source read/write (GBK/UTF-8),
+    map-file parsing and pin-conflict analysis.
+
+Deliberately NOT carried over from the above (see CHANGELOG "不做什么"): the
+private backend HTTP process and preset-gated UI of 1.3, its bundled portable
+OpenOCD binary, the Windows-drive-letter hardcoding and 12 MB one-size-fits-all
+asset bundle of 1.1, and the colliding tool names of 1.2.
+
+==========================================================================
+2. Bundled third-party material
+==========================================================================
+
+Files under assets/ are redistributed with their original license headers.
+They are not covered by this project's Apache-2.0 grant; each keeps the license
+stated in its own file header.
+
+2.1 CMSIS device headers (assets/headers/<family>/*.h)
+    Copyright (c) 2017-2021 STMicroelectronics. All rights reserved.
+    License: Apache License 2.0 (see the header comment in each file)
+    Source: STM32Cube firmware packages (Drivers/CMSIS/Device/ST/STM32xx).
+
+2.2 Device startup files (assets/startup/<family>/startup_*.s)
+    Copyright (c) 2017-2021 STMicroelectronics. All rights reserved.
+    License: Apache License 2.0 (see the header comment in each file)
+    Source: STM32Cube firmware packages.
+
+2.3 Linker scripts (assets/ld/<family>/*.ld)
+    Copyright STMicroelectronics / STM32CubeMX.
+    License: Apache License 2.0 with the ST "ultimate liability" disclaimer
+    retained in each file.
+
+2.4 SVD device descriptions (assets/device/<family>/svd/*.json)
+    Copyright (c) 2010-2024 Arm Limited and STMicroelectronics.
+    License: Apache License 2.0 (CMSIS-SVD schema material).
+    Source: CMSIS-SVD / STM32CubeMX device database exports.
+
+2.5 OpenOCD target configurations (templates/openocd/stm32c0x.cfg,
+    templates/openocd/stm32u0x.cfg)
+    Copyright (c) 2005-2024 OpenOCD contributors.
+    License: GNU GPL v2 or later (SPDX: GPL-2.0-or-later) as stated in each
+    file. These are configuration data loaded by the user's own OpenOCD
+    process, not linked into this plugin. No OpenOCD binary is distributed
+    here.
+
+==========================================================================
+3. Derived factual data (no files copied)
+==========================================================================
+
+assets/device/<family>/chips.json, assets/ioc/, assets/templates/ and
+lib/data/ are generated fact tables extracted from a locally installed
+STM32CubeMX device database (package, pin names, alternate functions, clock
+limits) and from public STM32 reference manuals. They contain facts, not
+copied source files.
+
+==========================================================================
+4. Interoperating software (not redistributed)
+==========================================================================
+
+STM32 Forge drives these programs through their own command-line interfaces.
+They are not part of this package and keep their own licenses:
+
+- STM32CubeMX and STM32Cube firmware packages (ST license terms)
+- GNU Arm Embedded Toolchain: arm-none-eabi-gcc/gdb/binutils (GPL-3.0)
+- OpenOCD (GPL-2.0-or-later), pyOCD (Apache-2.0)
+- SEGGER J-Link software (SEGGER license terms)
+- Keil MDK / armcc / UV4 (Arm license terms)
+- CMake (BSD-3-Clause), Ninja (Apache-2.0), MSYS2 (various)
+- poppler / pdftotext (GPL-2.0)

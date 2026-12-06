@@ -1,0 +1,7 @@
+# STM32 Forge — DSH bundle layer
+#
+# 只插入一行：宿主侧工具 + 斜杠命令 + SKILL + 调试台面板都由包内 index.ts 注册，
+# 这里不重复声明模块。改包名时只改 name 这一处。
+- insert:
+    - id: stm32
+      name: dsh-stm32-forge

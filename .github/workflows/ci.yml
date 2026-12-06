@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Build
+        run: pnpm run build
+      - name: Unit suite (offline, no board, no toolchain)
+        run: node test/run-units.mjs
+      - name: Verify committed lib/ matches src/
+        shell: pwsh
+        run: |
+          # lib/ 是故意入库的（dsh plugin add github:... 不会替依赖跑构建），
+          # 所以必须保证「源码改了、产物没跟着改」在 CI 里被抓住。
+          git diff --exit-code -- lib
