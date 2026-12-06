@@ -1,5 +1,10 @@
 # STM32 Forge
 
+[![ci](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![tests](https://img.shields.io/badge/offline%20tests-1176%20pass-brightgreen)](docs/ROADMAP.md)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4a6cf7)](https://github.com/deepseek-ai/deepseek-harness)
+
 **一套引擎，四个入口。** 把 STM32 从「探测工具链 → 建工程 → 改 `.ioc`（含时钟）→ 生成代码 → 编译 → 烧录 → 调试 → 回读寄存器」整条链交给模型执行，在 **DeepSeek Harness** 里是原生工具，在 **Claude Code / Codex / Kun / WorkBuddy / Cursor** 里通过 MCP 用同一套能力。
 
 > Fork 自三个上游的**合并重构版**，不是薄包装：源码级吸收后重写、去重、补断言。
