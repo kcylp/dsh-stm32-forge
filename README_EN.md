@@ -54,7 +54,9 @@ node lib/cli/main.js build --project D:\work\blink
 
 ## Status
 
-`v0.1.0` is the merged engine with a working DSH entry. MCP and CLI entries land in v0.2 — see [docs/ROADMAP.md](docs/ROADMAP.md) for the acceptance gates of each phase.
+`v0.2.0`: **all three entries are live and individually verified** — native DSH plugin (37 tools / 7 commands / SKILL / debug panel), MCP stdio server (`initialize` + `tools/list` + `tools/call`, same schemas as the DSH tools because both read `tools/register-all.ts`), and a CLI (`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`). Offline suite: `1180 pass / 0 fail`.
+
+Next: v0.3 absorbs `Lylgj/dsh-stm32-toolkit` (GDB/MI depth, J-Link, Keil UV4, ELF size); v0.4 absorbs the airls project card, feature contract and encoding-aware source I/O. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

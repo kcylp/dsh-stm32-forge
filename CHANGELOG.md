@@ -2,6 +2,27 @@
 
 本项目遵守 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## v0.2.0 — 四个入口里的后两个（2026-12-06）
+
+**MCP stdio 入口 + CLI 入口落地**，与 DSH 入口吃同一份工具定义。
+
+### 新增
+- `src/mcp/subprocess-node.ts`：用 `node:child_process` 实现宿主的 `SubprocessService` 契约（argv 数组、输出收集式偏移读取、超限标 `lossy`、`terminate()` 连带进程树、abort 即终止）。引擎一行没改，只是换了这个接缝的另一侧。
+- `src/mcp/host.ts`：给引擎一份"不是 DSH 的 DSH 环境"（tools.register 收集、jobs 进程内执行、workingDirectory = 启动 cwd）。不注册命令/SKILL/web 路由，也不往 `~/.dsh-stm32` 落证据。
+- `src/mcp/server.ts` + `main.ts`：JSON-RPC 2.0 over stdio，实现 `initialize` / `tools/list` / `tools/call` / `ping`；未知方法回 `-32601`，未知工具回 `-32602`，工具失败回 `result.isError=true`（协议层不脏）。stdout 只写 JSON-RPC，日志一律 stderr。
+- `src/cli/main.ts`：`tools | call | doctor | env | ioc | project | build | flash | mcp`。
+- `src/tools/register-all.ts`：工具清单**收敛成唯一一处**，DSH / MCP / CLI 三个入口都只调它——想加工具只能加一行，漏了任何一侧都会被集合比对抓住。
+- `docs/MCP.md`：Claude Code / Codex / Kun / WorkBuddy / Cursor 的接法与排错。
+- package.json：`bin` 增加 `stm32forge`、`stm32forge-mcp`；`exports` 增加 `./mcp`。
+
+### 修
+- `test/run-units.mjs` 的套件清单是硬编码的：新增 `*.test.mjs` 不会自动跑、也不报错（等于假装测过）。改为与目录做**并集**，漏写会在输出里警告并补入。
+- 基线从 `1176` 提到 `1180 pass / 0 fail`（新增 4 条 MCP/CLI 用例：工具数与重名、schema 关键字子集、`tools/call` 真跑只读工具、CLI 与注册表一致）。
+
+### 验证
+- 真 stdio 握手：`initialize` → `serverInfo.name=stm32-forge` / `protocolVersion=2025-06-18`；`tools/list` → 37 个工具；`tools/call stm32_assets` → 返回内置资源清单。
+- CLI 实录：`node lib/cli/main.js doctor --dir <仓库>` 输出完整体检（缺 arm-none-eabi-gcc / cmake / ninja，无探针，gdb 端口空闲）。
+
 ## v0.1.0 — 引擎合并（2026-12-06）
 
 第一个可安装版本：**DSH 入口完整可用**，MCP / CLI 入口排在 v0.2。
@@ -22,6 +43,7 @@
 - 不写死 Windows 盘符：路径全部来自配置、环境变量或发现结果。
 
 ## 路线
-- v0.2：吸收 `Lylgj/dsh-stm32-toolkit`（MIT）的 GDB/MI 深度调试、J-Link、Keil uvprojx + UV4、ELF 体积；MCP stdio 入口 + CLI 入口。
-- v0.3：吸收 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）的工程卡 `mcu.json`、功能契约、结构化编译诊断、编码感知源码读写、map 解析。
+- v0.3：吸收 `Lylgj/dsh-stm32-toolkit`（MIT）的 GDB/MI 深度调试、J-Link、Keil uvprojx + UV4、ELF 体积。
+- v0.4：吸收 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）的工程卡 `mcu.json`、功能契约、结构化编译诊断、编码感知源码读写、map 解析。
+- v0.5：标识符换血与包体瘦身。
 - v0.4：标识符彻底换血（`DSH_STM32_*` → `STM32_FORGE_*`，`~/.dsh-stm32` → `~/.stm32-forge`，保留旧名兼容读取）。

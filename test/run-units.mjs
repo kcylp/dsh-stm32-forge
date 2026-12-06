@@ -129,6 +129,23 @@ const suites = [
   "schema-guard.mjs",
 ];
 
+// 自动补进「目录里存在、清单却忘了写」的套件。
+// 上游的清单是硬编码的：新加一个 *.test.mjs 不会自动跑，也不会报错——
+// 等于假装测过。这里做并集，只增不减，漏写不再有静默失败的可能。
+{
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const discovered = fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".test.mjs"))
+    .sort();
+  for (const name of discovered) {
+    if (!suites.includes(name)) {
+      suites.push(name);
+      console.warn(`[run-units] 清单漏写的套件已自动补入：${name}（请把它写进 suites 数组）`);
+    }
+  }
+}
+
 /** @returns {{pass: number, fail: number, fmt: string} | null} */
 function parseCounts(out) {
   const spec = /\u2139\s*pass\s+(\d+)[\s\S]*?\u2139\s*fail\s+(\d+)/u.exec(out);

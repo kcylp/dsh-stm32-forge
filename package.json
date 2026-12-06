@@ -1,14 +1,19 @@
 {
   "name": "dsh-stm32-forge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "STM32 Forge — 一套引擎、四个入口（DSH 插件 / MCP / CLI / SKILL）：工具链探测、.ioc 事务、CubeMX 生成、编译、烧录、调试、寄存器与串口。Engine-first STM32 toolchain for DeepSeek Harness, Claude Code, Codex, Kun and any MCP client.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./mcp": "./lib/mcp/index.js",
     "./engine/*": "./lib/engine/*.js",
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "stm32forge": "./lib/cli/main.js",
+    "stm32forge-mcp": "./lib/mcp/main.js"
   },
   "files": [
     "lib",
