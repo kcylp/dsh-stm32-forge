@@ -24,19 +24,27 @@
 - stdout 只写 JSON-RPC（日志走 stderr），未知方法/工具必须明确失败
 - 真 stdio 握手实录：`serverInfo.name=stm32-forge`、37 工具、`stm32_assets` 可调用
 
-## v0.3 — 调试深度（吸收 Lylgj/dsh-stm32-toolkit，MIT）
+## v0.3.0 — 符号表与调试观测量 ✅（吸收 Lylgj/dsh-stm32-toolkit 的前半）
 
-- [ ] `engine/mi`：异步 MI 解析（`*stopped` / `=breakpoint-modified` / 变量 / 栈 / 内存 / 反汇编）
-- [ ] `engine/breakpoint`：断点与观察点预算（F1：6 硬件断点 / 4 观察点），超限在起探针前拒绝
-- [ ] `engine/jlink`：J-Link Commander + GDBServer 后端
-- [ ] `engine/uvprojx` + `engine/keil`：Keil 工程解析 + UV4 命令行构建，诊断归一化
-- [ ] `engine/elf`：符号表 / 段 / 体积 / 两次构建差值
-- [ ] 新工具：`stm32_breakpoint` `stm32_memory` `stm32_disasm` `stm32_stack` `stm32_symbols`
+- [x] `engine/symbols.ts`：ELF32/64 + Keil map + GNU map，Flash/RAM 按 section flags 估算，mtime 缓存
+- [x] `engine/gdb-parse.ts`：`parseHexDump` / `parseDisassembly` / `parseBacktrace` / `parseBreakpointList`
+- [x] 新工具：`stm32_symbols` `stm32_memory` `stm32_disasm` `stm32_stack` `stm32_breakpoint`（37 → 42）
+- [x] 地址符号化：栈帧/反汇编里的裸地址自动翻成 `main+0x1c`
+- [x] 用例 `1191 pass / 0 fail`（新增 11 条：ELF 夹具当场拼二进制 + 四类 gdb 文本解析）
 
-**门**：
-- 录制真实 MI 流回放测试通过；假 J-Link / 假 UV4 输出合约测试通过
-- 无 Keil / 无 J-Link / 无探针的机器上，相关工具返回「未安装 + 怎么装」，不是异常堆栈
-- 工具数变化必须同步 `test/mcp-units.test.mjs` 的黄金值（有意的变更要留痕）
+**门**：解析器对「非 ELF / 大端 / 截断 / 认不出的 gdb 输出」一律返回 null 或空数组，绝不抛异常；`.data` 双算 Flash+RAM、`.bss` 只算 RAM 有单测守着。
+
+## v0.3.1 — 构建与烧录的另一半（吸收 Lylgj 的后半）
+
+- [ ] `engine/uvprojx` + `engine/keil`：Keil 工程解析 + UV4 命令行构建，诊断归一化成 `file:line:col`
+- [ ] `engine/jlink`：J-Link Commander + GDBServer 后端（烧录与调试两条路）
+- [ ] `stm32_build` 增加 `backend: cmake | make | keil`；`stm32_flash` 增加 `backend: openocd | pyocd | jlink | cubeprog`
+
+**门**：无 Keil / 无 J-Link 的机器上返回「未安装 + 怎么装」，不是异常堆栈；UV4 日志与 J-Link 输出的解析用录制的假日志做合约测试。
+
+## 待办（不掩盖的缺陷）
+
+- [ ] 全套用例偶发失败一次（重跑即过），未定位到具体套件。宁可记在这里，也不当作没发生——下次复现时抓 `run-units` 的完整输出对比。
 
 ## v0.4 — 工程事实与可读性（吸收 Airls-bubble/dsh-plugin-stm32-workbench，MIT）
 

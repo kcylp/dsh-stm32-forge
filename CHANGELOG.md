@@ -2,6 +2,31 @@
 
 本项目遵守 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## v0.3.0 — 符号表与调试观测量（2026-12-06）
+
+从 `Lylgj/dsh-stm32-toolkit`（MIT，Copyright (c) 2026 Lylgj）吸收**符号与调试观测**部分，重写为 TS 并补上体积估算与地址符号化。
+
+### 新增工具（37 → 42）
+- `stm32_symbols`：解析 `.map`（Keil armlink / GNU ld）与 `.elf/.axf` 符号表；`summary` 给 Flash/RAM 体积与最占空间的符号、`list` 按名字查、`lookup` 把 `0x08000c4c` 翻成 `main+0x1c`。**不需要 arm-none-eabi-nm**。
+- `stm32_breakpoint`：`list` / `add` / `remove` / `clear`，返回带命中次数与源码位置的结构化断点表；断点/观察点预算由会话在设置前校验（超限直接拒绝，而不是让 gdb 报 `Cannot insert breakpoint`）。
+- `stm32_memory`：`x/Nxw` 的输出解析成「地址 + 字节 + ASCII」行。
+- `stm32_disasm`：`disassemble` / `x/Ni $pc` 的输出解析成「地址 + 指令 + 所属符号 + 源码行」，`=>` 当前指令保留。
+- `stm32_stack`：`bt` / `bt full` 解析成帧（帧号、函数、参数、源码位置），裸地址自动符号化。
+
+### 新增引擎
+- `engine/symbols.ts`：ELF32/64 小端解析（section flags 判 Flash/RAM：`.data` 双算、`.bss` 只算 RAM）、Keil/GNU map、mtime 缓存；非 ELF / 大端 / 截断文件一律返回 null 而不抛。
+- `engine/gdb-parse.ts`：`parseHexDump` / `parseDisassembly` / `parseBacktrace` / `parseBreakpointList` 四个纯函数——「跑 gdb」与「看懂 gdb」分开，没有板子也能用真实格式做回归。
+
+### 文档
+- 新增 [docs/INSTALL.md](docs/INSTALL.md)：四种用法（DSH / MCP / CLI / 嵌 Host）、工具链可选说明、升级卸载、排错表。
+
+### 修
+- Keil map 的类型列（`Thumb Code` / `ARM Code` 带空格）用 `[A-Za-z ]+?` 会把两列吃在一起，改成显式枚举；Memory Map 的「Section Name + Object」按列拆开。
+- `x/Nxb` 里 `0x` 前缀的字节也要给出 ASCII（原来一律给点）。
+
+### 已知
+- 全套用例偶尔出现一次偶发失败（重跑即过），尚未定位到具体套件；不掩盖，记在 [docs/ROADMAP.md](docs/ROADMAP.md) 的「待办」里。
+
 ## v0.2.0 — 四个入口里的后两个（2026-12-06）
 
 **MCP stdio 入口 + CLI 入口落地**，与 DSH 入口吃同一份工具定义。

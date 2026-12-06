@@ -54,9 +54,9 @@ node lib/cli/main.js build --project D:\work\blink
 
 ## Status
 
-`v0.2.0`: **all three entries are live and individually verified** — native DSH plugin (37 tools / 7 commands / SKILL / debug panel), MCP stdio server (`initialize` + `tools/list` + `tools/call`, same schemas as the DSH tools because both read `tools/register-all.ts`), and a CLI (`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`). Offline suite: `1180 pass / 0 fail`.
+`v0.3.0`: **42 tools across three entries** — native DSH plugin (tools / 7 commands / SKILL / debug panel), MCP stdio server (same schemas as the DSH tools, because both read `tools/register-all.ts`), and a CLI. Offline suite: `1191 pass / 0 fail`. This release absorbs symbol tables and structured debug observation from `Lylgj/dsh-stm32-toolkit` (MIT): `stm32_symbols` (address ↔ function, Flash/RAM size, biggest symbols), and `stm32_memory` / `stm32_disasm` / `stm32_stack` / `stm32_breakpoint` (parsed gdb output with symbol names and source lines).
 
-Next: v0.3 absorbs `Lylgj/dsh-stm32-toolkit` (GDB/MI depth, J-Link, Keil UV4, ELF size); v0.4 absorbs the airls project card, feature contract and encoding-aware source I/O. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Next: v0.3.1 adds Keil uvprojx + UV4 builds and the J-Link backend; v0.4 absorbs the airls project card, feature contract and encoding-aware source I/O. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

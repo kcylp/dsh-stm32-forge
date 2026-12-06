@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![tests](https://img.shields.io/badge/offline%20tests-1180%20pass-brightgreen)](docs/ROADMAP.md)
+[![tests](https://img.shields.io/badge/offline%20tests-1191%20pass-brightgreen)](docs/ROADMAP.md)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4a6cf7)](https://github.com/deepseek-ai/deepseek-harness)
 [![mcp](https://img.shields.io/badge/MCP%20stdio-ready-purple)](docs/MCP.md)
 
@@ -11,7 +11,7 @@
 > Fork 自三个上游的**合并重构版**，不是薄包装：源码级吸收后重写、去重、补断言。
 > 出处与许可证逐项列在 [NOTICE](NOTICE)。主许可 Apache-2.0。
 
-[English](README_EN.md) · [架构](docs/ARCHITECTURE.md) · [MCP 接入](docs/MCP.md) · [变更与"不做什么"](CHANGELOG.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md)
+[English](README_EN.md) · [**安装说明**](docs/INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [MCP 接入](docs/MCP.md) · [变更与"不做什么"](CHANGELOG.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md)
 
 ---
 
@@ -81,20 +81,23 @@ node lib/cli/main.js flash  --dir D:\work\blink
 | 代码 | `stm32_code_patch` |
 | 构建 | `stm32_build` |
 | 烧录 | `stm32_flash` `stm32_debug_run` |
-| 调试 | `stm32_debug_session` `stm32_debug_eval` `stm32_debug_stop` |
+| 调试 | `stm32_debug_session` `stm32_debug_eval` `stm32_debug_stop` `stm32_breakpoint` `stm32_memory` `stm32_disasm` `stm32_stack` |
 | 寄存器 | `stm32_regs_read` `stm32_watch` |
 | 运行时 | `stm32_serial` `stm32_rtt` |
 | 设计 | `stm32_sch_read` `stm32_sch_pins` `stm32_sch_check` `stm32_sch_review` `stm32_sch_to_ioc` |
 | 资料 | `stm32_pdf_read` `stm32_ds_fetch` `stm32_ds_lookup` `stm32_ds_list` `stm32_part_search` |
+| 符号 | `stm32_symbols`（地址↔函数、Flash/RAM 体积、谁最占空间） |
 | 运维 | `stm32_assets` `stm32_cache` `stm32_download` `stm32_firmware_install` `stm32_layout_fix` `stm32_board_info` |
 
 命令（DSH 壳）：`/stm32-doctor` `/stm32-env` `/stm32-setup` `/stm32-build` `/stm32-flash` `/stm32-debug` `/stm32-stop`
 
 ## 状态
 
-`v0.2.0`：**三个入口已落地并各自验证过** —— DSH 原生（37 工具 / 7 命令 / SKILL / 调试台）、MCP stdio（`initialize` + `tools/list` + `tools/call`，与 DSH 同源同参）、CLI（`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`）。离线用例 `1180 pass / 0 fail`。
+`v0.3.0`：**42 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI（`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`）。离线用例 `1191 pass / 0 fail`。
 
-下一步：v0.3 吸收 `Lylgj/dsh-stm32-toolkit` 的 GDB/MI 深度调试、J-Link、Keil UV4 与 ELF 体积；v0.4 吸收 airls 的工程卡 / 功能契约 / 编码感知读写。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+这一版从 `Lylgj/dsh-stm32-toolkit`（MIT）吸收了**符号表与调试观测量**：`stm32_symbols` 把地址翻成 `main+0x1c`、算出 Flash/RAM 体积、排出谁最占空间；`stm32_memory` / `stm32_disasm` / `stm32_stack` / `stm32_breakpoint` 把 `x/16xb`、`disassemble`、`bt`、`info breakpoints` 的文本解析成结构体（带符号名与源码行），断点预算在设置前就校验。
+
+下一步：v0.3.1 补 Keil uvprojx + UV4 构建与 J-Link 后端；v0.4 吸收 airls 的工程卡 / 功能契约 / 编码感知读写。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 许可证
 
