@@ -115,7 +115,9 @@ await server.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
 
 | 能力 | 需要 | 一条命令（Windows / MSYS2） |
 |---|---|---|
-| 编译 | `arm-none-eabi-gcc`、`cmake`、`ninja` | `stm32_env_install` 出计划 → 加 `dryRun:false, confirm:true` 真装 |
+| 编译（GCC 路线） | `arm-none-eabi-gcc`、`cmake`、`ninja` | `stm32_env_install` 出计划 → 加 `dryRun:false, confirm:true` 真装 |
+| 编译（Keil 路线） | Keil MDK（`UV4.exe`） | 自行安装后设 `KEIL_ROOT=C:/Keil_v5`；构建用 `stm32_build` 的 `backend:"keil"` |
+| 烧录/调试（J-Link 路线） | SEGGER J-Link 软件（`JLink.exe`） | 自行安装后设 `JLINK_HOME`；烧录用 `stm32_flash` 的 `backend:"jlink"` |
 | 烧录/调试 | `openocd`（或 pyOCD / J-Link）+ 探针 | 同上；打不开探针先看 `stm32_doctor` 的「残留进程」段 |
 | 生成代码 | STM32CubeMX（含内置 JRE）+ 对应固件包 | ST 官网装；`stm32_firmware_install` 可代下固件包 |
 | 读数据手册 | poppler（`pdftotext` / `pdftoppm`） | `pacman -S mingw-w64-ucrt-x86_64-poppler` |

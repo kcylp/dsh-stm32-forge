@@ -2,6 +2,29 @@
 
 本项目遵守 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## v0.3.1 — 构建与烧录的另一半：Keil 与 J-Link（2026-12-06）
+
+补上 `Lylgj/dsh-stm32-toolkit`（MIT）的另一半：**不是所有人都用 GCC + CMake，也不是所有探针都是 ST-Link。**
+
+### 新增
+- `engine/uvprojx.ts`：Keil 工程只读解析——目标名、芯片、IROM/IRAM、内核/FPU/时钟/字节序、包含路径、宏、源文件清单、输出名、调试器；另含 **scatter 文件解析**（带 IAP bootloader 的工程，真实基址在 `.sct` 里而不是 `<Cpu>` 行，忽略它就是把镜像链到错地址）。
+- `engine/keil.ts`：找 `UV4.exe`（`KEIL_UV4` / `KEIL_ROOT` / 常见安装位置，**不猜魔法路径**）→ `-b/-r -j0 -o <log>` → 日志解析成 `file:line:col + severity + code`，体积按 `Program Size: Code/RO/RW/ZI` 折算成 Flash（Code+RO+RW）与 RAM（RW+ZI）；找不到 UV4 时返回「未安装 + 怎么装」，不是异常。
+- `engine/jlink.ts`：找 SEGGER Commander → 生成**可复现的脚本**（`device / si SWD / speed / connect / r / h / loadfile / r / g / qc`）→ 判定只看 SEGGER 自己的 `O.K.` 与 `Downloading`，失败给分类后的原因。
+- `stm32_build`：`backend: "cmake" | "keil" | "auto"`（auto = 有 `.uvprojx` 且没有 `CMakeLists.txt` 时走 Keil）。
+- `stm32_flash`：`backend` 增加 `"jlink"`，并新增 `device` / `speedKHz`（芯片名缺省从 `.ioc` 的 `Mcu.CPN` 读）。
+
+### 修
+- **定位并修掉了那个「偶发失败」**：`test/serial-units.test.mjs` 的 idle 用例。根因有两层——窗口只留了 `idle + 800 ms`（桥的空闲检查是定时轮询，负载高时还没轮到），而探测用的 `read` 本身会刷新桥的空闲计时，越探越不退出。改成 `idle + 4 s` + 最多两次尝试，并把两次仍存活的现场打印出来。连跑 3 次全绿。
+- Keil `<Project>` 标签常带 `xmlns:xsi` 属性，原来的 `/<Project>/` 判断会把合法工程判成「不是 Keil 工程」。
+- Keil 的宏列表用逗号分隔（`USE_HAL_DRIVER,STM32F103xB`），路径列表用分号：拆成 `splitKeilDefines` / `splitKeilList` 两个函数，不再互相将就。
+- J-Link 的 `Verifying flash ... O.K.` 中间没有空格，原正则漏判 `verified`。
+
+### 文档
+- `docs/INSTALL.md` 的工具链表补上 Keil MDK（UV4 命令行）与 SEGGER J-Link（Commander）两行。
+
+### 用例
+- `1200 pass / 0 fail`（新增 10 条：uvprojx / UV4 日志 / Commander 脚本与输出，全部离线，不需要装 Keil 或 J-Link）。
+
 ## v0.3.0 — 符号表与调试观测量（2026-12-06）
 
 从 `Lylgj/dsh-stm32-toolkit`（MIT，Copyright (c) 2026 Lylgj）吸收**符号与调试观测**部分，重写为 TS 并补上体积估算与地址符号化。

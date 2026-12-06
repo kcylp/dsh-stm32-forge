@@ -34,17 +34,17 @@
 
 **门**：解析器对「非 ELF / 大端 / 截断 / 认不出的 gdb 输出」一律返回 null 或空数组，绝不抛异常；`.data` 双算 Flash+RAM、`.bss` 只算 RAM 有单测守着。
 
-## v0.3.1 — 构建与烧录的另一半（吸收 Lylgj 的后半）
+## v0.3.1 — 构建与烧录的另一半 ✅（吸收 Lylgj 的后半）
 
-- [ ] `engine/uvprojx` + `engine/keil`：Keil 工程解析 + UV4 命令行构建，诊断归一化成 `file:line:col`
-- [ ] `engine/jlink`：J-Link Commander + GDBServer 后端（烧录与调试两条路）
-- [ ] `stm32_build` 增加 `backend: cmake | make | keil`；`stm32_flash` 增加 `backend: openocd | pyocd | jlink | cubeprog`
+- [x] `engine/uvprojx` + `engine/keil`：Keil 工程解析 + UV4 命令行构建，诊断归一化成 `file:line:col`
+- [x] `engine/jlink`：J-Link Commander 烧录后端（GDBServer 调试后端待接）
+- [x] `stm32_build` 增加 `backend: cmake | keil | auto`；`stm32_flash` 增加 `backend: jlink`（pyocd 待接）
 
 **门**：无 Keil / 无 J-Link 的机器上返回「未安装 + 怎么装」，不是异常堆栈；UV4 日志与 J-Link 输出的解析用录制的假日志做合约测试。
 
 ## 待办（不掩盖的缺陷）
 
-- [ ] 全套用例偶发失败一次（重跑即过），未定位到具体套件。宁可记在这里，也不当作没发生——下次复现时抓 `run-units` 的完整输出对比。
+- [x] ~~全套用例偶发失败~~ **已定位并修复**：`serial-units` 的 idle 用例窗口是 `idle+800ms`、又用 read 轮询（read 会刷新桥的空闲计时），负载高时必红。改成 `idle+4s` + 最多两次尝试，连跑 3 次全绿（见 CHANGELOG v0.3.1）。
 
 ## v0.4 — 工程事实与可读性（吸收 Airls-bubble/dsh-plugin-stm32-workbench，MIT）
 

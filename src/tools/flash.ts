@@ -75,6 +75,8 @@ interface FlashArgs {
   allowNoDebug?: boolean;
   allowUnknownFacts?: boolean;
   backend?: string;
+  device?: string;
+  speedKHz?: number;
   envCheck?: string;
 }
 
@@ -135,9 +137,11 @@ export function registerFlash(ctx: DshContext): void {
         binDirs: { type: "array", items: { type: "string" }, description: "工具链目录候选，优先于默认值。" },
         backend: {
           type: "string",
-          enum: ["auto", "openocd", "cubeprogrammer"],
-          description: "烧录后端：auto（默认，openocd 失败后由 CubeProgrammer CLI 回退）/ openocd（只用 openocd）/ cubeprogrammer（直接走 STM32_Programmer_CLI，只认 ST-LINK）。",
+          enum: ["auto", "openocd", "cubeprogrammer", "jlink"],
+          description: "烧录后端：auto（默认，openocd 失败后由 CubeProgrammer CLI 回退）/ openocd（只用 openocd）/ cubeprogrammer（直接走 STM32_Programmer_CLI，只认 ST-LINK）/ jlink（SEGGER Commander，需要本机装了 J-Link 软件）。",
         },
+        device: { type: "string", description: "jlink 后端专用：目标芯片（例如 STM32F103C8）。缺省从 .ioc 的 Mcu.CPN 读。" },
+        speedKHz: { type: "number", description: "jlink 后端专用：接口速度 kHz（默认 4000）。" },
         envCheck: ENV_CHECK_SCHEMA,
       },
       required: [],
@@ -200,7 +204,11 @@ export function registerFlash(ctx: DshContext): void {
         ...(args.timeoutMs === undefined ? {} : { timeoutMs: args.timeoutMs }),
         ...(args.binDirs === undefined ? {} : { binDirs: args.binDirs }),
         ...(args.allowNoDebug === undefined ? {} : { allowNoDebug: args.allowNoDebug }),
-        ...(args.backend === "auto" || args.backend === "openocd" || args.backend === "cubeprogrammer" ? { backend: args.backend } : {}),
+        ...(args.backend === "auto" || args.backend === "openocd" || args.backend === "cubeprogrammer" || args.backend === "jlink"
+          ? { backend: args.backend }
+          : {}),
+        ...(args.device === undefined ? {} : { device: args.device }),
+        ...(args.speedKHz === undefined ? {} : { speedKHz: args.speedKHz }),
         signal: exec.signal,
       });
       if (flashFactsNote !== "") report.notes.push(flashFactsNote);

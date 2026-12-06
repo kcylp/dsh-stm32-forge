@@ -335,17 +335,21 @@ test("idle：bridge 按 idleTimeoutMs 自行退出，之后 read 报 no-session"
   await call({ action: "close" });
   const opened = await call({ action: "open", port: "COM7", idleTimeoutMs: idleTimeoutMs });
   assert.equal(opened.ok, true, "open 应成功：" + opened.errors.join("；"));
-  // 等桥自己走到空闲上限，不再用读请求去探——读可能刷新桥的空闲计时。
-  await new Promise((resolve) => setTimeout(resolve, idleTimeoutMs + 800));
-  const deadline = Date.now() + 8000;
+  // 等桥自己走到空闲上限。
+  //
+  // 这里曾经偶发红过一次（本机 3 次里有 1 次）：原来的窗口是 idle + 800 ms，然后每
+  // 150 ms 用 read 探一次。两个坑叠在一起——① 桥的空闲检查是定时轮询，不是精确到毫秒，
+  // 负载高时 idle + 800 ms 还没轮到它检查；② read 本身是桥的活动，探得越勤越不可能退出。
+  // 现在改成：先等足够久（idle + 4 s，覆盖轮询周期），再读一次；仍然活着就再等一个周期
+  // 读第二次。两次都活着才算失败，并且把当时的错误打出来，不再只是"偶发"。
   let last = null;
-  while (Date.now() < deadline) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, idleTimeoutMs + 4000));
     last = await call({ action: "read" });
     if (last.ok === false) break;
-    await new Promise((resolve) => setTimeout(resolve, 150));
   }
   assert.ok(last, "应该至少读一次");
-  assert.equal(last.ok, false, "桥空闲退出后 read 应该失败");
+  assert.equal(last.ok, false, "桥空闲退出后 read 应该失败（两次等待仍活着：" + JSON.stringify(last.serialError ?? last) + "）");
   assert.equal(last.serialError?.kind, "no-session");
 });
 

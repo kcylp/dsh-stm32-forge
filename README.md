@@ -79,8 +79,8 @@ node lib/cli/main.js flash  --dir D:\work\blink
 | `.ioc` | `stm32_ioc_inspect` `stm32_ioc_plan` `stm32_ioc_apply` `stm32_ioc_verify` |
 | 生成 | `stm32_generate` |
 | 代码 | `stm32_code_patch` |
-| 构建 | `stm32_build` |
-| 烧录 | `stm32_flash` `stm32_debug_run` |
+| 构建 | `stm32_build`（`backend: cmake \| keil \| auto`） |
+| 烧录 | `stm32_flash`（`backend: openocd \| cubeprogrammer \| jlink`） `stm32_debug_run` |
 | 调试 | `stm32_debug_session` `stm32_debug_eval` `stm32_debug_stop` `stm32_breakpoint` `stm32_memory` `stm32_disasm` `stm32_stack` |
 | 寄存器 | `stm32_regs_read` `stm32_watch` |
 | 运行时 | `stm32_serial` `stm32_rtt` |
@@ -93,11 +93,11 @@ node lib/cli/main.js flash  --dir D:\work\blink
 
 ## 状态
 
-`v0.3.0`：**42 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI（`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`）。离线用例 `1191 pass / 0 fail`。
+`v0.3.1`：**42 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI（`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`）。离线用例 `1191 pass / 0 fail`。
 
-这一版从 `Lylgj/dsh-stm32-toolkit`（MIT）吸收了**符号表与调试观测量**：`stm32_symbols` 把地址翻成 `main+0x1c`、算出 Flash/RAM 体积、排出谁最占空间；`stm32_memory` / `stm32_disasm` / `stm32_stack` / `stm32_breakpoint` 把 `x/16xb`、`disassemble`、`bt`、`info breakpoints` 的文本解析成结构体（带符号名与源码行），断点预算在设置前就校验。
+v0.3.1 补上 **Keil 与 J-Link**：`stm32_build` 支持 `backend:"keil"`（解析 `.uvprojx`、调 `UV4.exe`、日志归一化成 `file:line:col`，体积按 Program Size 折算），`stm32_flash` 支持 `backend:"jlink"`（生成可复现的 Commander 脚本，判定只看 SEGGER 自己的 `O.K.`）。v0.3.0 从 `Lylgj/dsh-stm32-toolkit`（MIT）吸收了**符号表与调试观测量**：`stm32_symbols` 把地址翻成 `main+0x1c`、算出 Flash/RAM 体积、排出谁最占空间；`stm32_memory` / `stm32_disasm` / `stm32_stack` / `stm32_breakpoint` 把 `x/16xb`、`disassemble`、`bt`、`info breakpoints` 的文本解析成结构体（带符号名与源码行），断点预算在设置前就校验。
 
-下一步：v0.3.1 补 Keil uvprojx + UV4 构建与 J-Link 后端；v0.4 吸收 airls 的工程卡 / 功能契约 / 编码感知读写。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+下一步：v0.4 吸收 airls 的工程卡 `mcu.json` / 功能契约 / 结构化编译诊断 / 编码感知读写（GBK），v0.5 做标识符换血与包体瘦身。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 许可证
 

@@ -16,9 +16,17 @@ import { runCapture, runStreaming } from "./subprocess-runner.js";
 import { resolveToolIn } from "./probe.js";
 import { envWithBinDirs } from "./tool-env.js";
 import type { SubprocessService } from "../types.js";
+import { findUvprojx } from "./uvprojx.js";
+import { runKeilBuild } from "./keil.js";
+import type { KeilBuildReport } from "./keil.js";
 
 export interface BuildRequest {
   projectDir: string;
+  /**
+   * 构建后端：cmake（默认，GCC + CMake/Ninja）、keil（Keil MDK 的 UV4 命令行）、
+   * auto（工程里有 .uvprojx 且没有 CMakeLists.txt 时走 keil，否则 cmake）。
+   */
+  backend?: "cmake" | "keil" | "auto";
   buildDir?: string;
   target?: string;
   clean?: boolean;
@@ -451,7 +459,64 @@ function fail(request: BuildRequest, message: string, extra: Partial<BuildReport
   };
 }
 
+/**
+ * Keil 报告 → 统一 BuildReport。
+ *
+ * 映射规则只有一条：**别丢证据**。诊断原文进 errors（保留 file:line:col），
+ * 体积按 Keil 的 Program Size 折算成 Flash/RAM 两条——没有芯片总容量时不编百分比。
+ */
+function keilToBuildReport(projectDir: string, report: KeilBuildReport): BuildReport {
+  const errors = report.diagnostics
+    .filter((item) => item.severity === "error")
+    .map((item) => `${item.file}:${String(item.line)}:${String(item.column)}: ${item.code === "" ? "" : `[${item.code}] `}${item.message}`);
+  const memoryUsage: MemoryUsage[] = [];
+  if (report.memory !== null) {
+    for (const [region, usedBytes, raw] of [
+      ["Flash", report.memory.flash, `Code=${String(report.memory.code)} RO=${String(report.memory.roData)} RW=${String(report.memory.rwData)}`],
+      ["RAM", report.memory.ram, `RW=${String(report.memory.rwData)} ZI=${String(report.memory.ziData)}`],
+    ] as const) {
+      memoryUsage.push({ region, usedBytes, totalBytes: 0, percent: 0, raw });
+    }
+  }
+  const axf = report.artifacts.find((item) => item.kind === "axf");
+  const notes = [...report.notes];
+  if (report.memory !== null) notes.push("Keil 的体积按 Program Size 折算；totalBytes 为 0 表示没有芯片容量数据，所以不给百分比");
+  if (report.diagnostics.length > 0) {
+    notes.push(`第一条诊断：${report.diagnostics[0]?.raw ?? ""}`);
+  }
+  return {
+    ok: report.ok,
+    projectDir,
+    buildDir: report.projectFile === "" ? "" : report.projectFile.replace(/[^/\\]*$/u, ""),
+    command: [report.command, ...report.args].join(" "),
+    durationMs: report.durationMs,
+    ...(report.exitCode === null ? {} : { exitCode: report.exitCode }),
+    errors,
+    warningCount: report.warningCount,
+    memoryUsage,
+    ...(axf === undefined ? {} : { elf: { path: axf.path, size: axf.size, mtimeMs: 0 } }),
+    message: report.message,
+    logTail: report.logTail,
+    notes,
+  };
+}
+
 export async function runBuild(subprocess: SubprocessService, request: BuildRequest): Promise<BuildReport> {
+  const backend = request.backend ?? "cmake";
+  const keilProject = backend === "cmake" ? null : findUvprojx(request.projectDir);
+  const wantsKeil = backend === "keil" || (backend === "auto" && keilProject !== null && !existsSync(join(request.projectDir, "CMakeLists.txt")));
+  if (wantsKeil) {
+    const report = await runKeilBuild(subprocess, {
+      projectDir: request.projectDir,
+      ...(request.target === undefined ? {} : { target: request.target }),
+      ...(request.clean === true ? { rebuild: true } : {}),
+      ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
+      ...(request.signal === undefined ? {} : { signal: request.signal }),
+      ...(request.binDirs === undefined ? {} : { binDirs: request.binDirs }),
+      ...(request.onProgress === undefined ? {} : { onProgress: request.onProgress }),
+    });
+    return keilToBuildReport(request.projectDir, report);
+  }
   const projectDir = resolve(request.projectDir);
   if (!existsSync(projectDir)) return fail(request, "工程目录不存在：" + projectDir);
   const config = resolveSearchConfig(process.env, request.binDirs === undefined ? {} : { binDirs: request.binDirs });
