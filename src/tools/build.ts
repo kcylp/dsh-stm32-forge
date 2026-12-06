@@ -5,6 +5,7 @@
  */
 
 import { runBuild } from "../engine/build.js";
+import { parseGccDiagnostics, summarizeDiagnostics } from "../engine/diag.js";
 import { releaseProbeFor } from "../engine/debug-session.js";
 import { ensureToolchain, gateReportNotes } from "../engine/toolchain-gate.js";
 import type { BuildReport, MemoryUsage } from "../engine/build.js";
@@ -136,6 +137,19 @@ function blockedReport(projectDir: string, gate: GateResult): BuildReport {
   };
 }
 
+/**
+ * 编译完给 notes 补一条「归类」。模型看到 40 条错误时，最有用的是"其中 37 条是同一个病根"。
+ * 归类是启发式的，所以原文一条不少地留在 logTail 与 errors 里，这条只是索引。
+ */
+function annotateDiagnostics(report: BuildReport): BuildReport {
+  const diagnostics = parseGccDiagnostics(report.logTail);
+  if (diagnostics.length === 0) return report;
+  const summary = summarizeDiagnostics(diagnostics);
+  if (summary.errors === 0 && summary.warnings < 3) return report;
+  report.notes.push(summary.headline);
+  return report;
+}
+
 export function registerBuild(ctx: DshContext): void {
   ctx.tools.register({
     name: BUILD_TOOL,
@@ -216,6 +230,7 @@ export function registerBuild(ctx: DshContext): void {
         if (gateNote !== null) report.notes.unshift(gateNote);
         if (released !== null) report.notes.push(released);
         if (resolution.note !== null) report.notes.push(resolution.note);
+        annotateDiagnostics(report);
         return { mode: "report", jobId: "", message: report.message, report };
       }
       const controller = new AbortController();
@@ -241,6 +256,7 @@ export function registerBuild(ctx: DshContext): void {
             signal: controller.signal,
             onProgress: (line) => handle.append(line + "\n"),
           }).then((report) => {
+            annotateDiagnostics(report);
             handle.append("\n" + formatReport(report).join("\n") + "\n");
             return { status: report.ok ? ("completed" as const) : ("failed" as const), detail: report.message };
           });

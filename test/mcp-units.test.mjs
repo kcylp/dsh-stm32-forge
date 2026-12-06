@@ -19,7 +19,7 @@ const { createToolHost } = await import("../lib/mcp/host.js");
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { createMcpServer } = await import("../lib/mcp/server.js");
 
-const GOLDEN_TOOL_COUNT = 42;
+const GOLDEN_TOOL_COUNT = 43;
 
 const SUPPORTED_KEYS = new Set([
   "type",

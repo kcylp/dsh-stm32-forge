@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![tests](https://img.shields.io/badge/offline%20tests-1191%20pass-brightgreen)](docs/ROADMAP.md)
+[![tests](https://img.shields.io/badge/offline%20tests-1208%20pass-brightgreen)](docs/ROADMAP.md)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4a6cf7)](https://github.com/deepseek-ai/deepseek-harness)
 [![mcp](https://img.shields.io/badge/MCP%20stdio-ready-purple)](docs/MCP.md)
 
@@ -75,7 +75,7 @@ node lib/cli/main.js flash  --dir D:\work\blink
 | 组 | 工具 |
 |---|---|
 | 环境 | `stm32_doctor` `stm32_env_install` `stm32_route_plan` |
-| 工程 | `stm32_project_create` `stm32_project_export` |
+| 工程 | `stm32_project_create` `stm32_project_export` `stm32_project_card`（工具链无关的工程事实 + 人话能力清单） |
 | `.ioc` | `stm32_ioc_inspect` `stm32_ioc_plan` `stm32_ioc_apply` `stm32_ioc_verify` |
 | 生成 | `stm32_generate` |
 | 代码 | `stm32_code_patch` |
@@ -93,12 +93,17 @@ node lib/cli/main.js flash  --dir D:\work\blink
 
 ## 状态
 
-`v0.3.1`：**42 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI（`tools` / `doctor` / `env` / `ioc` / `project` / `build` / `flash` / `call`）。离线用例 `1191 pass / 0 fail`。
+`v0.4.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1208 pass / 0 fail`。
 
-v0.3.1 补上 **Keil 与 J-Link**：`stm32_build` 支持 `backend:"keil"`（解析 `.uvprojx`、调 `UV4.exe`、日志归一化成 `file:line:col`，体积按 Program Size 折算），`stm32_flash` 支持 `backend:"jlink"`（生成可复现的 Commander 脚本，判定只看 SEGGER 自己的 `O.K.`）。v0.3.0 从 `Lylgj/dsh-stm32-toolkit`（MIT）吸收了**符号表与调试观测量**：`stm32_symbols` 把地址翻成 `main+0x1c`、算出 Flash/RAM 体积、排出谁最占空间；`stm32_memory` / `stm32_disasm` / `stm32_stack` / `stm32_breakpoint` 把 `x/16xb`、`disassemble`、`bt`、`info breakpoints` 的文本解析成结构体（带符号名与源码行），断点预算在设置前就校验。
+v0.4.0 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）吸收了**工程事实与可读性**这一层：
 
-下一步：v0.4 吸收 airls 的工程卡 `mcu.json` / 功能契约 / 结构化编译诊断 / 编码感知读写（GBK），v0.5 做标识符换血与包体瘦身。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+- `stm32_project_card`：采集芯片 / Flash·RAM / 时钟 / 调试口 / 引脚 / 外设 / 中断 / 构建系统 / 产物，写进 `dsh/mcu.json`（schema `dsh-mcu/2`）。**工具链无关**，读别的插件写的卡不认识的字段原样保留，换芯片时先给 diff。
+- **人话能力清单**：串口通信、I2C 总线、PWM、模拟采样……每条都带证据（`.ioc` 的键或源码里的 `HAL_*` 调用），不是猜出来的能力表。
+- **编译诊断归类**：gcc 与 Keil 两种输出归一化后按病根分组（缺头文件 / 缺符号 / 类型 / 语法 / 容量溢出），并在 `stm32_build` 的 notes 里直接给出「优先修哪一类」。
 
+v0.3.x：Keil `UV4` 构建与 J-Link 烧录后端；符号表与结构化调试观测量（`stm32_symbols` / `memory` / `disasm` / `stack` / `breakpoint`）。
+
+下一步：v0.4.1 做 **GBK/UTF-8 编码感知的源码读写**（中文注释工程）与构建间体积差；v0.5 做标识符换血（`STM32_FORGE_*`、`~/.stm32-forge`）与包体瘦身。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 ## 许可证
 
 Apache-2.0。上游归属与随包第三方素材见 [NOTICE](NOTICE)。

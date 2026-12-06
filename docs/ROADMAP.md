@@ -46,16 +46,16 @@
 
 - [x] ~~全套用例偶发失败~~ **已定位并修复**：`serial-units` 的 idle 用例窗口是 `idle+800ms`、又用 read 轮询（read 会刷新桥的空闲计时），负载高时必红。改成 `idle+4s` + 最多两次尝试，连跑 3 次全绿（见 CHANGELOG v0.3.1）。
 
-## v0.4 — 工程事实与可读性（吸收 Airls-bubble/dsh-plugin-stm32-workbench，MIT）
+## v0.4.0 — 工程事实与可读性 ✅（吸收 Airls-bubble/dsh-plugin-stm32-workbench 的前两项）
 
-- [ ] `engine/card`：工程卡 `mcu.json` schema v2（向后兼容 0.5.0 字段），作为"工程事实"唯一来源
-- [ ] `engine/contract`：功能契约（外设/状态机 ↔ 人话能力清单）
-- [ ] `engine/diag`：结构化编译诊断（file/line/col/severity/code + 归类 + 修复建议）
-- [ ] `engine/text`：编码感知源码读写（GBK ↔ UTF-8，中文注释工程）
-- [ ] `engine/mapfile`：FLASH/RAM 占用与两次构建差值
-- [ ] 新工具：`stm32_project_card` `stm32_code_contract`
+- [x] `engine/card`：工程卡 `mcu.json` schema v2（读别的插件写的卡时未知字段原样保留）
+- [x] `engine/contract`（并入 card）：人话能力清单，每条带 `.ioc` 键或源码调用作证据
+- [x] `engine/diag`：结构化编译诊断（file/line/col/severity/code + 归类 + 修复建议），已接进 `stm32_build` 的 notes
+- [ ] `engine/text`：编码感知源码读写（GBK ↔ UTF-8，中文注释工程）→ **v0.4.1**
+- [ ] `engine/mapfile`：FLASH/RAM 占用与两次构建差值（卡片已经带 image，差值快照排在 v0.4.1）
+- [x] 新工具：`stm32_project_card`（能力清单并入卡片，不另开 `stm32_code_contract`——避免两个工具说同一件事）
 
-**门**：同一工程连续两次构建的卡文件逐字节稳定（除时间戳）；GBK 工程读改写回来字节一致。
+**门**：同一工程连续两次构建的卡文件逐字节稳定（除时间戳）✅；GBK 工程读改写回来字节一致（v0.4.1）。
 
 ## v0.5 — 标识符换血与体积
 

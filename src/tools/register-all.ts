@@ -35,6 +35,7 @@ import { registerRtt } from "./rtt.js";
 import { registerSchematicTools } from "./schematic.js";
 import { registerSerial } from "./serial.js";
 import { registerSymbols } from "./symbols.js";
+import { registerCard } from "./card.js";
 import { registerInspectTools } from "./inspect.js";
 import { registerWatchTool } from "./watch.js";
 
@@ -71,4 +72,6 @@ export function registerAllTools(ctx: DshContext): void {
   // v0.3 吸收自 Lylgj/dsh-stm32-toolkit（MIT）：符号表 + 调试观测量结构化。
   registerSymbols(ctx);
   registerInspectTools(ctx);
+  // v0.4 吸收自 Airls-bubble/dsh-plugin-stm32-workbench（MIT）：工程事实卡（含人话能力清单）。
+  registerCard(ctx);
 }
