@@ -21,7 +21,14 @@ if (!pdfPath) {
 }
 
 const MANUAL_DIR = "docs/manual";
-const FIRST_CHAPTER = "0 读这本手册之前";
+// 第一章标题从源文件里取（不要写死章节号，改编号时会失配）
+const FIRST_CHAPTER = (() => {
+  for (const name of readdirSync("docs/manual").filter((file) => file.endsWith(".md")).sort()) {
+    const match = /^#\s+(.+)$/mu.exec(readFileSync(join("docs/manual", name), "utf8"));
+    if (match !== null) return match[1].trim();
+  }
+  return "";
+})();
 
 function collectHeadings(text) {
   const out = [];
@@ -64,18 +71,21 @@ for (let page = 1; page <= pageCount; page += 1) {
 }
 
 // 目录页一定在第一章正文之前
-const firstChapterPage = pageTexts.findIndex((lines) => lines.includes(normalize(FIRST_CHAPTER)));
-const searchFrom = firstChapterPage >= 0 ? firstChapterPage : 0;
-
+// 目录行带点线，正文标题不带：先把"干净行"挑出来，再按"整行相等 / 行是标题的前缀（换行）"匹配，
+// 这样既不会命中目录页，也不受标题换行影响。
+const cleanLines = pageTexts.map((lines) => lines.filter((line) => !/[.．]{6,}/u.test(line)));
+const isTocPage = pageTexts.map((lines) => lines.some((line) => /[.．]{6,}/u.test(line)));
+const lastTocIndex = isTocPage.reduce((last, flag, index) => (flag ? index : last), -1);
+const firstChapterPage = lastTocIndex + 1;
 const pages = {};
 const missing = [];
 for (const title of titles) {
   const key = normalize(title);
   // 长标题会被折成两行：把该页所有行拼成一条长字符串再找
   let found = 0;
-  for (let index = searchFrom; index < pageTexts.length; index += 1) {
-    const joined = pageTexts[index].join("");
-    if (joined.includes(key) || (key.length > 30 && joined.includes(key.slice(0, 30)))) {
+  for (let index = firstChapterPage; index < cleanLines.length; index += 1) {
+    const lines = cleanLines[index];
+    if (lines.some((line) => line === key || (key.startsWith(line) && line.length >= 8))) {
       found = index + 1;
       break;
     }
@@ -85,7 +95,7 @@ for (const title of titles) {
 }
 
 writeFileSync(outPath, `${JSON.stringify(pages, null, 2)}\n`, "utf8");
-console.log(`共 ${String(titles.length)} 个标题，定位 ${String(titles.length - missing.length)} 个；正文起始页 ${String(searchFrom + 1)}；总页数 ${String(pageCount)}`);
+console.log(`共 ${String(titles.length)} 个标题，定位 ${String(titles.length - missing.length)} 个；正文起始页 ${String(firstChapterPage + 1)}；总页数 ${String(pageCount)}`);
 if (missing.length > 0) {
   console.log(`未定位（${String(missing.length)}）：`);
   for (const title of missing.slice(0, 15)) console.log(`  · ${title}`);

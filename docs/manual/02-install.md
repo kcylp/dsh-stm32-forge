@@ -1,21 +1,21 @@
-# 3 安装
+# 4 安装
 
-本章把插件装上去，并确认"装上了、能用"。**装完不要急着建工程**，先按 3.8 做三层验证——安装环节的错误如果留到第 4 章才暴露，排查成本会翻几倍。
+本章把插件装上去，并确认"装上了、能用"。**装完不要急着建工程**，先按 4.8 做三层验证——安装环节的错误如果留到第 5 章才暴露，排查成本会翻几倍。
 
-## 3.1 先选一条安装路线
+## 4.1 先选一条安装路线
 
 | 你的主要使用方式 | 装哪条 | 得到什么 | 本章小节 |
 |---|---|---|---|
-| 在 DeepSeek Harness 里用 | 路线 A | 43 个工具 + 7 条斜杠命令 + SKILL + 调试台面板 + 设置页 | 3.2 |
-| 在 Claude Code / Codex / Kun / WorkBuddy / Cursor 里用 | 路线 B | 同一套 43 个工具（MCP stdio） | 3.3 |
-| 在终端/脚本/CI 里用 | 路线 C | `tools / doctor / env / project / build / flash / call` 子命令 | 3.4 |
-| 在自己写的程序里用 | 路线 D | `createToolHost` / `createMcpServer` 编程接口 | 3.5 |
+| 在 DeepSeek Harness 里用 | 路线 A | 43 个工具 + 7 条斜杠命令 + SKILL + 调试台面板 + 设置页 | 4.2 |
+| 在 Claude Code / Codex / Kun / WorkBuddy / Cursor 里用 | 路线 B | 同一套 43 个工具（MCP stdio） | 4.3 |
+| 在终端/脚本/CI 里用 | 路线 C | `tools / doctor / env / project / build / flash / call` 子命令 | 4.4 |
+| 在自己写的程序里用 | 路线 D | `createToolHost` / `createMcpServer` 编程接口 | 4.5 |
 
 四条路线**互不冲突**，可以都装。工具集完全相同（同一份 `tools/register-all.ts`），不存在"插件里能用、命令行里另一个行为"。
 
-## 3.2 路线 A：DeepSeek Harness 插件
+## 4.2 路线 A：DeepSeek Harness 插件
 
-### 3.2.1 确认 profile 名
+### 4.2.1 确认 profile 名
 
 ```powershell
 echo $env:DSH_PROFILE
@@ -25,7 +25,7 @@ echo $env:DSH_PROFILE
 - 输出 `desktop` → 把 `web` 换成 `desktop`；
 - 输出为空 → 把 `web` 换成你启动 `dsh` 时用的 profile 名。
 
-### 3.2.2 安装（从 GitHub，可指定版本）
+### 4.2.2 安装（从 GitHub，可指定版本）
 
 ```powershell
 dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.2
@@ -39,7 +39,7 @@ dependencies:
 Done in 17.4s using pnpm v11.15.1
 ```
 
-### 3.2.3 完全重启宿主
+### 4.2.3 完全重启宿主
 
 | 宿主形态 | 操作 |
 |---|---|
@@ -48,15 +48,15 @@ Done in 17.4s using pnpm v11.15.1
 
 **为什么必须重启**：插件的 bundle 层只在进程启动时加载。只刷新浏览器，工具是有的，但**面板与设置页可能不挂载**，而且某些注册要等下一次进程启动才生效。
 
-### 3.2.4 验证装上了
+### 4.2.4 验证装上了
 
 ```powershell
 dsh plugin --profile web why dsh-stm32-forge
 ```
 
-预期输出包含 `1.0.0`。看不到就按 3.7 排错。
+预期输出包含 `1.0.0`。看不到就按 4.7 排错。
 
-### 3.2.5 离线 / 代理不通时的替代装法
+### 4.2.5 离线 / 代理不通时的替代装法
 
 ```powershell
 # 在能联网的机器上打一个包
@@ -73,7 +73,7 @@ dsh plugin --profile web add file:D:\work\packs\dsh-stm32-forge-1.0.0.tgz
 $env:HTTP_PROXY=''; $env:HTTPS_PROXY=''; $env:ALL_PROXY=''; $env:https_proxy=''
 ```
 
-### 3.2.6 改代码时用源码安装（开发模式）
+### 4.2.6 改代码时用源码安装（开发模式）
 
 ```powershell
 git clone https://github.com/kcylp/dsh-stm32-forge.git D:\work\dsh-stm32-forge
@@ -85,9 +85,9 @@ dsh plugin --profile web add link:D:\work\dsh-stm32-forge
 
 > **必须用 `link:`，不能用 `file:`**。`file:` 会把包复制进 profile，之后你重新 `pnpm run build` 生成的新 `lib/` 读不到，表现为"改了代码、重启后行为没变"。`link:` 读的是工作区里的 `lib/`。
 
-## 3.3 路线 B：任何 MCP 客户端
+## 4.3 路线 B：任何 MCP 客户端
 
-### 3.3.1 准备包目录
+### 4.3.1 准备包目录
 
 ```powershell
 git clone https://github.com/kcylp/dsh-stm32-forge.git D:\work\dsh-stm32-forge
@@ -96,7 +96,7 @@ Test-Path D:\work\dsh-stm32-forge\lib\mcp\main.js
 
 必须输出 `True`。仓库里**已经带编译好的 `lib/`**，不需要 `pnpm install`、不需要构建。
 
-### 3.3.2 Claude Code
+### 4.3.2 Claude Code
 
 ```powershell
 claude mcp add stm32-forge --scope user -- node D:/work/dsh-stm32-forge/lib/mcp/main.js --cwd D:/work/blink
@@ -115,7 +115,7 @@ claude mcp add stm32-forge --scope user -- node D:/work/dsh-stm32-forge/lib/mcp/
 }
 ```
 
-### 3.3.3 Codex
+### 4.3.3 Codex
 
 编辑 `~/.codex/config.toml`：
 
@@ -125,7 +125,7 @@ command = "node"
 args = ["D:/work/dsh-stm32-forge/lib/mcp/main.js", "--cwd", "D:/work/blink"]
 ```
 
-### 3.3.4 Kun / WorkBuddy / Cursor / 其它
+### 4.3.4 Kun / WorkBuddy / Cursor / 其它
 
 凡支持 `mcpServers` 的客户端都用这一段：
 
@@ -141,12 +141,12 @@ args = ["D:/work/dsh-stm32-forge/lib/mcp/main.js", "--cwd", "D:/work/blink"]
 }
 ```
 
-### 3.3.5 两个必须记住的点
+### 4.3.5 两个必须记住的点
 
 1. **`--cwd` / `cwd` 决定工程解析的默认目录**。不设的话用进程 cwd（通常是客户端安装目录），你的工程永远解析不到。
 2. **stdout 只有 JSON-RPC，日志全部走 stderr**。你不要去 stdout 里找"日志"——那里没有日志，只有响应。
 
-## 3.4 路线 C：命令行
+## 4.4 路线 C：命令行
 
 ```powershell
 cd D:\work\dsh-stm32-forge
@@ -173,7 +173,7 @@ stm32forge doctor --dir D:\work\blink
 
 退出码：`0` 成功；`1` 失败（原因在 stderr，结构化结果用 `--json`）。
 
-## 3.5 路线 D：嵌入你自己的 Host
+## 4.5 路线 D：嵌入你自己的 Host
 
 ```ts
 import { createToolHost, createMcpServer, createNodeSubprocess } from "dsh-stm32-forge/mcp";
@@ -193,9 +193,9 @@ await runBuild(createNodeSubprocess(), { projectDir: "D:/work/blink" });
 
 `exports` 只对外暴露 `"."`、`"./client"`、`"./mcp"`、`"./engine/*"`，`tools/*` 拿不到——边界是物理的，不会出现"依赖内部实现"的意外。
 
-## 3.6 装编译与烧录工具链（可选，但编译烧录要用）
+## 4.6 装编译与烧录工具链（可选，但编译烧录要用）
 
-### 3.6.1 先出计划（永远先出计划）
+### 4.6.1 先出计划（永远先出计划）
 
 在 DSH 里说：
 
@@ -203,7 +203,7 @@ await runBuild(createNodeSubprocess(), { projectDir: "D:/work/blink" });
 
 模型会调用 `stm32_env_install`（默认 `dryRun:true`）。返回里会列出：装到哪个目录、下载多大、要做哪几步、会改什么（PATH / 配置文件）。
 
-### 3.6.2 确认后真装
+### 4.6.2 确认后真装
 
 调用 `stm32_env_install`，参数 `dryRun:false` + `confirm:true`。它会：
 
@@ -212,7 +212,7 @@ await runBuild(createNodeSubprocess(), { projectDir: "D:/work/blink" });
 3. 把 `<msys64>/ucrt64/bin` 追加到**用户级** PATH（写前备份 `HKCU\Environment`，已在其中就不重复写）；
 4. 把工具链位置写进 `~/.stm32-forge/config.json`。
 
-### 3.6.3 装完自检
+### 4.6.3 装完自检
 
 ```powershell
 arm-none-eabi-gcc --version
@@ -223,9 +223,9 @@ openocd --version
 
 四条都有版本号输出即合格（**新开终端**再验，PATH 才生效）。
 
-## 3.7 装 CubeMX 与固件包（只有"新建 HAL 工程 / 改完 .ioc 重新生成"需要）
+## 4.7 装 CubeMX 与固件包（只有"新建 HAL 工程 / 改完 .ioc 重新生成"需要）
 
-### 3.7.1 CubeMX
+### 4.7.1 CubeMX
 
 到 ST 官网下载 STM32CubeMX（需要 myST 账号），默认安装即可。插件会自动在常见位置找它；也可以显式指定：
 
@@ -233,7 +233,7 @@ openocd --version
 [Environment]::SetEnvironmentVariable('STM32_CUBEMX_ROOT','C:/Program Files/STMicroelectronics/STM32Cube/STM32CubeMX','User')
 ```
 
-### 3.7.2 固件包
+### 4.7.2 固件包
 
 两个办法：
 
@@ -242,9 +242,9 @@ openocd --version
 
 > **首次装某个"族 + 版本"的固件包时，CubeMX 要求你先在它的包管理器里点一次同意**。插件会如实报告"缺少哪个许可标签"，然后回退到 GitHub 拼包通道。这不是失败，是 ST 的许可流程。
 
-## 3.8 安装后三层验证（缺一不可）
+## 4.8 安装后三层验证（缺一不可）
 
-### 3.8.1 第一层：进程内工具清单
+### 4.8.1 第一层：进程内工具清单
 
 ```powershell
 cd D:\work\dsh-stm32-forge
@@ -253,7 +253,7 @@ node -e "import('dsh-stm32-forge/mcp').then(m=>{const h=m.createToolHost({});con
 
 预期：`tools: 43`。
 
-### 3.8.2 第二层：MCP 协议握手
+### 4.8.2 第二层：MCP 协议握手
 
 ```powershell
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | node D:\work\dsh-stm32-forge\lib\mcp\main.js
@@ -268,7 +268,7 @@ node -e "import('dsh-stm32-forge/mcp').then(m=>{const h=m.createToolHost({});con
 
 第二行预期：`"tools":[…]`，数组长度 43。
 
-### 3.8.3 第三层：在宿主里真能用
+### 4.8.3 第三层：在宿主里真能用
 
 在 DSH 里新开一个会话，说：
 
@@ -278,9 +278,9 @@ node -e "import('dsh-stm32-forge/mcp').then(m=>{const h=m.createToolHost({});con
 
 **面板/设置页不出现** → 99% 是浏览器页面没刷新，`Ctrl+F5` 一次。
 
-## 3.9 升级、降级、卸载
+## 4.9 升级、降级、卸载
 
-### 3.9.1 DSH 插件
+### 4.9.1 DSH 插件
 
 ```powershell
 # 升级/降级到指定版本
@@ -292,7 +292,7 @@ dsh plugin --profile web remove dsh-stm32-forge
 
 升级/卸载后**完全重启宿主**。配置、工程、证据都在用户目录，卸载插件不会删除它们。
 
-### 3.9.2 MCP / CLI
+### 4.9.2 MCP / CLI
 
 ```powershell
 cd D:\work\dsh-stm32-forge
@@ -302,9 +302,9 @@ git checkout v1.0.2
 
 `lib/` 随仓库切换，不需要重新构建。
 
-## 3.10 首次配置（可选）
+## 4.10 首次配置（可选）
 
-### 3.10.1 配置文件
+### 4.10.1 配置文件
 
 位置：`~/.stm32-forge/config.json`（Windows 即 `C:\Users\<你>\.stm32-forge\config.json`）。**可以不存在**，不存在时全部走自动发现。
 
@@ -327,7 +327,7 @@ git checkout v1.0.2
 
 优先级（从高到低）：**工具参数 > 环境变量 > 配置文件 > 内置发现**。
 
-### 3.10.2 关键环境变量
+### 4.10.2 关键环境变量
 
 | 变量 | 作用 | 默认 |
 |---|---|---|

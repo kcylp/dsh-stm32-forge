@@ -1,10 +1,10 @@
-# 13 附录
+# 14 附录
 
-## 13.1 43 个工具速查表
+## 14.1 43 个工具速查表
 
 <!--TOOLS_TABLE-->
 
-## 13.2 环境变量总表
+## 14.2 环境变量总表
 
 | 变量 | 作用 | 默认 | 旧名（仍识别） |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 | `JLINK_HOME` / `JLINK_PATH` | SEGGER 安装根 / 直接指定 `JLink.exe` | 自动搜 `Program Files/SEGGER/JLink` | — |
 | `MSYS2_MIRROR` + `MSYS2_INSTALLER_SHA256` | 覆盖 MSYS2 镜像与校验和（必须成对） | 官方 → TUNA → NJU → 阿里云 | — |
 
-## 13.3 CLI 子命令速查
+## 14.3 CLI 子命令速查
 
 | 子命令 | 作用 | 例子 |
 |---|---|---|
@@ -44,9 +44,9 @@
 stm32forge build --dir . --set background=false --set backend=keil
 ```
 
-## 13.4 目录与文件地图
+## 14.4 目录与文件地图
 
-### 13.4.1 包内（只读）
+### 14.4.1 包内（只读）
 
 ```
 <包目录>/
@@ -59,7 +59,7 @@ stm32forge build --dir . --set background=false --set backend=keil
   pdf/           本手册的 PDF 版
 ```
 
-### 13.4.2 用户目录（可删，会重建）
+### 14.4.2 用户目录（可删，会重建）
 
 | 路径 | 内容 | 能删吗 |
 |---|---|---|
@@ -69,7 +69,7 @@ stm32forge build --dir . --set background=false --set backend=keil
 | `%LOCALAPPDATA%\dsh-stm32\cache` | CMSIS 模板缓存 | 能（下次重下） |
 | `%LOCALAPPDATA%\dsh-stm32\downloads` | 安装包缓存 | 能 |
 
-### 13.4.3 工程内（插件写的）
+### 14.4.3 工程内（插件写的）
 
 | 路径 | 内容 |
 |---|---|
@@ -80,7 +80,7 @@ stm32forge build --dir . --set background=false --set backend=keil
 | `Objects/forge-uv4.log` | Keil 构建日志 |
 | `Objects/forge-jlink.jlink` | J-Link Commander 脚本 |
 
-## 13.5 逐章验收清单
+## 14.5 逐章验收清单
 
 把下面每一条都打勾，说明你已经真正掌握了：
 
@@ -97,7 +97,7 @@ stm32forge build --dir . --set background=false --set backend=keil
 | 11 | MCP 客户端里三条确认指令都有意义返回 | ☐ |
 | 12 | 遇到问题先看决策树，能导出 `--json` 证据 | ☐ |
 
-## 13.6 常见问题（FAQ）
+## 14.6 常见问题（FAQ）
 
 **Q1：我没有板子，能用吗？**
 能。装完可以体检、读 `.ioc`、算时钟、生成工程卡、看编译诊断、算体积——只有烧录/调试/运行观测需要硬件。
@@ -153,7 +153,7 @@ stm32forge build --dir . --set background=false --set backend=keil
 **Q18：为什么能力清单里没有我的业务功能？**
 能力清单从 `.ioc` 外设与 `HAL_*` 调用推导，**不做业务语义推测**（不会说"这是温控器"）。业务功能写在你的 README 里。
 
-## 13.7 版本与变更政策
+## 14.7 版本与变更政策
 
 | 项 | 约定 |
 |---|---|
@@ -165,4 +165,4 @@ stm32forge build --dir . --set background=false --set backend=keil
 
 ---
 
-**手册到此结束。** 遇到本手册没覆盖的问题，先按第 12.5 节收集证据，再带着"目标 / 版本 / 做到哪一步 / 完整错误 / 最近改了什么"去提问——这五样齐了，问题通常一轮就能定位。
+**手册到此结束。** 遇到本手册没覆盖的问题，先按第 13.5 节收集证据，再带着"目标 / 版本 / 做到哪一步 / 完整错误 / 最近改了什么"去提问——这五样齐了，问题通常一轮就能定位。

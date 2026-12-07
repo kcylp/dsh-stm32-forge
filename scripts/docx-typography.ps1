@@ -128,7 +128,7 @@ try {
   $headerRelId = 'rIdHeaderForge'
   $twipsW = 11906; $twipsH = 16838
   $marTop = 1247; $marBottom = 1134; $marSide = 1134; $marHeader = 680; $marFooter = 680
-  $textRight = $twipsW - $marSide
+  $textRight = $twipsW - 2 * $marSide   # 正文宽度（tab 位置是相对左页边距的）
 
   $sectPr = '<w:sectPr><w:headerReference w:type="default" r:id="' + $headerRelId + '"/>' +
             '<w:pgSz w:w="' + $twipsW + '" w:h="' + $twipsH + '"/>' +

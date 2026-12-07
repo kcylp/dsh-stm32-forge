@@ -2,7 +2,8 @@
 //
 // 用法：node scripts/verify-manual.mjs build/final.pdf build/toc-pages.json
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const pdfPath = process.argv[2];
 const tocPagesPath = process.argv[3] ?? "build/toc-pages.json";
@@ -11,7 +12,14 @@ if (!pdfPath) {
   process.exit(1);
 }
 
-const FIRST_CHAPTER = "0 读这本手册之前";
+// 第一章标题从源文件里取（不要写死章节号，改编号时会失配）
+const FIRST_CHAPTER = (() => {
+  for (const name of readdirSync("docs/manual").filter((file) => file.endsWith(".md")).sort()) {
+    const match = /^#\s+(.+)$/mu.exec(readFileSync(join("docs/manual", name), "utf8"));
+    if (match !== null) return match[1].trim();
+  }
+  return "";
+})();
 const normalize = (text) =>
   text
     .replace(/[`*]/gu, "")
@@ -28,7 +36,10 @@ for (let page = 1; page <= pageCount; page += 1) {
   texts.push(execFileSync("pdftotext", ["-layout", "-f", String(page), "-l", String(page), pdfPath, "-"], { encoding: "utf8" }));
 }
 
-const firstChapterPage = texts.findIndex((text) => text.split(/\r?\n/u).some((line) => normalize(line) === normalize(FIRST_CHAPTER)));
+// 目录页判定：出现 6 个以上连续点线（正文里不会有）
+const isTocPage = texts.map((text) => /[.．]{6,}/u.test(text));
+const lastTocIndex = isTocPage.reduce((last, flag, index) => (flag ? index : last), -1);
+const firstChapterPage = lastTocIndex + 1;
 const tocEnd = firstChapterPage >= 0 ? firstChapterPage : 1;
 
 /* 1) 目录页码 vs 正文实际页码：逐行解析目录表格（标题 + 页码） */

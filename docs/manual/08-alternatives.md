@@ -1,10 +1,10 @@
-# 9 两条替代路线：Keil 与 J-Link
+# 10 两条替代路线：Keil 与 J-Link
 
 前面所有章节默认"GCC + CMake + OpenOCD + ST-Link"。现实中还有两种情况很常见：**工程本来就在 Keil 里**，或者**手上只有 J-Link**。本章讲这两条路怎么走，以及各自的限制。
 
-## 9.1 Keil 路线（UV4 命令行）
+## 10.1 Keil 路线（UV4 命令行）
 
-### 9.1.1 前提
+### 10.1.1 前提
 
 1. 装 Keil MDK（含 `UV4.exe`）；
 2. 让插件能找到它：设 `KEIL_ROOT`，或把 `UV4.exe` 所在目录放进 `binDirs`。
@@ -16,7 +16,7 @@
 
 3. 工程里有 `.uvprojx`。
 
-### 9.1.2 构建
+### 10.1.2 构建
 
 ```jsonc
 { "projectDir": "D:\\work\\keil-proj", "backend": "keil" }
@@ -29,7 +29,7 @@
 | `target` | Keil 的目标名（一个 `.uvprojx` 里可以有多个 Target） |
 | `foreground` | 想同步看输出就设 `true` |
 
-### 9.1.3 它到底做了什么
+### 10.1.3 它到底做了什么
 
 1. 解析 `.uvprojx`（只读）：目标名、芯片、IROM/IRAM、包含路径、宏、源文件清单、输出目录与名字、调试器类型；
 2. 调 `UV4.exe -b <工程> -j0 -o <日志>`（`clean` 时用 `-r`）；
@@ -37,7 +37,7 @@
 4. 从 `Program Size: Code=… RO-data=… RW-data=… ZI-data=…` 折算体积：**Flash = Code + RO + RW**，**RAM = RW + ZI**；
 5. 收集产物（`.axf` / `.hex` / `.bin`）。
 
-### 9.1.4 两个必须知道的点
+### 10.1.4 两个必须知道的点
 
 **① 带 IAP bootloader 的工程，基址在 `.sct` 里**
 
@@ -47,7 +47,7 @@
 
 如果编译在中途失败，日志里不会有体积行。此时工具会明说"这次没有可用的体积数据"，**不会**拿 `.axf` 文件大小冒充镜像体积。
 
-### 9.1.5 找不到 UV4 时
+### 10.1.5 找不到 UV4 时
 
 返回 `unavailable:true` 与安装提示，而不是抛异常。处理顺序：
 
@@ -56,7 +56,7 @@
 3. 或在调用里传 `binDirs:["C:/Keil_v5/UV4"]`；
 4. 实在没有 Keil → 改用 `backend:"cmake"`（需要把工程转成 CMake，这是另一件事）。
 
-### 9.1.6 Keil 路线的限制（诚实清单）
+### 10.1.6 Keil 路线的限制（诚实清单）
 
 | 限制 | 说明 |
 |---|---|
@@ -65,15 +65,15 @@
 | 退出码语义特殊 | UV4 的退出码 0=无错误、1=有警告、≥2=有错误；本工具判定**以日志为准**，退出码只作附注 |
 | 未实机验证项 | 本机没有 Keil，`uvprojx` 解析与日志解析用**录制的真实格式**做合约测试；真机首次使用请以 `stm32_build` 返回的诊断为准 |
 
-## 9.2 J-Link 路线
+## 10.2 J-Link 路线
 
-### 9.2.1 前提
+### 10.2.1 前提
 
 1. 装 SEGGER J-Link 软件（`JLink.exe`）；
 2. 设 `JLINK_HOME`（或放在默认位置让插件自动找）；
 3. 插上 J-Link，板子供电。
 
-### 9.2.2 烧录
+### 10.2.2 烧录
 
 ```jsonc
 { "projectDir": "D:\\work\\blink", "backend": "jlink" }
@@ -85,7 +85,7 @@
 | `device` | J-Link 认的芯片名（如 `STM32F103C8`，**不带封装后缀**）；缺省从 `.ioc` 的 `Mcu.CPN` 推导 |
 | `speedKHz` | 接口速度，默认 4000；连不上先降到 1000 |
 
-### 9.2.3 它生成了什么
+### 10.2.3 它生成了什么
 
 在 `<工程>/Objects/forge-jlink.jlink` 写一份可复现的 Commander 脚本：
 
@@ -110,7 +110,7 @@ JLink.exe -device STM32F103C8 -if SWD -speed 4000 -autoconnect 1 -CommanderScrip
 
 **你可以手动照抄这份脚本**跑一遍——这是排查"到底是工具的问题还是环境的问题"最快的办法。
 
-### 9.2.4 成功判定
+### 10.2.4 成功判定
 
 只认 SEGGER 自己的措辞：
 
@@ -123,11 +123,11 @@ JLink.exe -device STM32F103C8 -if SWD -speed 4000 -autoconnect 1 -CommanderScrip
 
 失败时给分类原因（连不上 / 找不到器件 / 擦除失败 / 校验失败），不是一大坨日志。
 
-### 9.2.5 找不到 JLink.exe 时
+### 10.2.5 找不到 JLink.exe 时
 
 返回 `unavailable:true` + 安装提示。处理：装 J-Link 软件 → 设 `JLINK_HOME` → 或在调用里传 `binDirs`。
 
-### 9.2.6 J-Link 路线的限制
+### 10.2.6 J-Link 路线的限制
 
 | 限制 | 说明 |
 |---|---|
@@ -135,7 +135,7 @@ JLink.exe -device STM32F103C8 -if SWD -speed 4000 -autoconnect 1 -CommanderScrip
 | 依赖 SEGGER 软件版本 | 不同版本的措辞略有差异；判定用的是兼容性最好的几个关键词 |
 | 芯片名要对 | `STM32F103C8` 与 `STM32F103C8T6` 在 J-Link 里不是一回事（后者带封装后缀，多数版本不认） |
 
-## 9.3 三条烧录后端横向对比
+## 10.3 三条烧录后端横向对比
 
 | | OpenOCD | CubeProgrammer CLI | J-Link Commander |
 |---|---|---|---|
@@ -146,7 +146,7 @@ JLink.exe -device STM32F103C8 -if SWD -speed 4000 -autoconnect 1 -CommanderScrip
 
 选后端的原则：**先 `auto`，报错再换**。`auto` 会先用 OpenOCD，失败自动回退 CubeProgrammer。
 
-## 9.4 本章验收
+## 10.4 本章验收
 
 | 判据 | 通过标准 |
 |---|---|

@@ -34,7 +34,7 @@ function paragraph(entry) {
     rule.bold ? "<w:b/>" : ""
   }<w:sz w:val="${String(rule.size)}"/><w:szCs w:val="${String(rule.size)}"/><w:color w:val="000000"/></w:rPr>`;
   return (
-    `<w:p><w:pPr><w:keepLines/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="10772"/></w:tabs>` +
+    `<w:p><w:pPr><w:keepLines/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9638"/></w:tabs>` +
     `<w:ind w:left="${String(rule.left)}" w:hanging="${String(rule.hanging)}"/>` +
     `<w:spacing w:before="${String(rule.before)}" w:after="0" w:line="250" w:lineRule="auto"/>${rpr}</w:pPr>` +
     `<w:r>${rpr}<w:t xml:space="preserve">${escapeXml(entry.title)}</w:t></w:r>` +
@@ -42,7 +42,7 @@ function paragraph(entry) {
   );
 }
 
-const xml = entries.map(paragraph).join("");
+const xml = entries.map(paragraph).join("") + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 writeFileSync("build/toc.xml", xml, "utf8");
 
 /* 用 PowerShell 做 zip 内替换（node 没有内置 zip） */

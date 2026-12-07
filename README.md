@@ -11,7 +11,7 @@
 > Fork 自三个上游的**合并重构版**，不是薄包装：源码级吸收后重写、去重、补断言。
 > 出处与许可证逐项列在 [NOTICE](NOTICE)。主许可 Apache-2.0。
 
-**文档索引**：[**完整使用手册**](docs/MANUAL.md)（[PDF 版](docs/pdf/STM32-Forge-Manual-v1.0.2.pdf)，78 页，手把手从空目录到板子跑起来） · [安装与部署手册](docs/INSTALL.md)（手把手，含四种安装方式与排错） · [**使用手册**](docs/USAGE.md)（空目录 → 灯在闪，逐专题讲透） · [工具参考](docs/TOOLS.md)（43 个工具，参数由 schema 生成） · [MCP 接入](docs/MCP.md) · [架构](docs/ARCHITECTURE.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md) · [变更与「不做什么」](CHANGELOG.md) · [English](README_EN.md)
+**文档索引**：[**完整使用手册**](docs/MANUAL.md)（[PDF 版](docs/pdf/STM32-Forge-Manual-v1.0.3.pdf) / [Word 版](docs/word/STM32-Forge-Manual-v1.0.3.docx)，78 页，手把手从空目录到板子跑起来） · [安装与部署手册](docs/INSTALL.md)（手把手，含四种安装方式与排错） · [**使用手册**](docs/USAGE.md)（空目录 → 灯在闪，逐专题讲透） · [工具参考](docs/TOOLS.md)（43 个工具，参数由 schema 生成） · [MCP 接入](docs/MCP.md) · [架构](docs/ARCHITECTURE.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md) · [变更与「不做什么」](CHANGELOG.md) · [English](README_EN.md)
 
 ---
 

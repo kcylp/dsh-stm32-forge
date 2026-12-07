@@ -1,8 +1,8 @@
-# 12 系统化排错
+# 13 系统化排错
 
 排错最怕的不是问题难，而是**乱试**。乱试会同时改动多个变量，最后连"是哪一处修好的"都不知道。本章给你一条固定顺序：先收集证据，再按阶段定位，最后只改一处。
 
-## 12.1 三条铁律
+## 13.1 三条铁律
 
 | 铁律 | 解释 |
 |---|---|
@@ -10,7 +10,7 @@
 | **先证据后结论** | "我觉得是探针没插"是猜测；`stm32_doctor` 的 `USB：no-dap` 才是证据 |
 | **保留最小可复现** | 出问题的工程先复制一份再折腾；不要在原工程上试错 |
 
-## 12.2 决策树：从"它不工作"开始
+## 13.2 决策树：从"它不工作"开始
 
 ```
 它不工作
@@ -28,9 +28,9 @@
     → 第 12.3.6 节（调试期）
 ```
 
-## 12.3 分阶段排查
+## 13.3 分阶段排查
 
-### 12.3.1 安装期：工具不存在
+### 13.3.1 安装期：工具不存在
 
 **第 1 步**：确认装了、并且宿主重启过
 
@@ -41,7 +41,7 @@ dsh plugin --profile web why dsh-stm32-forge
 | 输出 | 含义 | 处理 |
 |---|---|---|
 | 版本号 | 装了 | 宿主没重启 → 完全退出再启动 |
-| `missing` | 依赖没装上 | 换 tarball 装法（第 3.2.5 节） |
+| `missing` | 依赖没装上 | 换 tarball 装法（第 4.2.5 节） |
 | 什么都没有 | 没装到这个 profile | 确认 profile 名对不对 |
 
 **第 2 步**：包内自检（不依赖宿主）
@@ -60,7 +60,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 
 没有 `"tools"` 字段 → 包不完整（重装）。
 
-### 12.3.2 工程期：找不到工程 / 读不到 `.ioc`
+### 13.3.2 工程期：找不到工程 / 读不到 `.ioc`
 
 | 症状 | 判据 | 处理 |
 |---|---|---|
@@ -71,7 +71,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 
 **工程解析约定**（值得记住）：优先找 `program/`、`firmware/`、`app/`、`user/`、`fw/`、`code/` 或工程根本身；都不命中时按深度 2 扫描 `*.ioc`，命中的父目录就是程序目录。
 
-### 12.3.3 构建期：编译失败
+### 13.3.3 构建期：编译失败
 
 **第 1 步**：看归类结论（`notes` 里的那句"优先修 xxx"）。
 
@@ -83,7 +83,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | `undefined-symbol` | 查源文件是否参与编译 | 加了 `.c` 没登记进 `CMakeLists.txt` |
 | `type-error` | 对照头文件原型 | HAL 版本差异（F1 与 F4 的 API 不同） |
 | `syntax` | 看报错行的上一行 | 漏分号、宏未展开、`#endif` 多余 |
-| `region-overflow` | `stm32_symbols summary` | 见第 10.5 节 |
+| `region-overflow` | `stm32_symbols summary` | 见第 11.5 节 |
 
 **第 3 步**：缓存类问题
 
@@ -101,7 +101,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 
 如果 Keil 能编而 CMake 不能，问题在 CMake 配置；反之在编译器/头文件。**这是最快的二分法**。
 
-### 12.3.4 烧录期：烧不进去
+### 13.3.4 烧录期：烧不进去
 
 **第 1 步**：读 `probeError`
 
@@ -110,7 +110,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | `probe-busy` | 探针被占用 | 关 VS Code 调试、结束残留 openocd（`stm32_doctor` 列 PID） |
 | `no-probe` | 没看到探针 | 换数据线、查跳线、查 BOOT0 |
 | `connect-failed` | 连不上目标 | 降 `adapterSpeed` 到 1000/100；查供电；查 SWD 接线 |
-| `no-debug`（guard） | `.ioc` 没开 SWD | 回第 6.3 节补，或 `allowNoDebug:true`（危险） |
+| `no-debug`（guard） | `.ioc` 没开 SWD | 回第 7.3 节补，或 `allowNoDebug:true`（危险） |
 | `unsupported` | 该芯片没有调试脚本 | 换后端（CubeProgrammer / J-Link） |
 
 **第 2 步**：降速重试
@@ -134,7 +134,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 2. 用 CubeProgrammer 或 ST-LINK Utility 重新烧一个启用了 SWD 的固件；
 3. 之后永远确认 `.ioc` 里 Serial Wire 是开的。
 
-### 12.3.5 运行期：烧进去了但不工作
+### 13.3.5 运行期：烧进去了但不工作
 
 按这个顺序，每一步都有判据：
 
@@ -147,7 +147,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | 5 | 同上 | 停在 `HAL_Init` 内部 | 时钟/晶振配置与板子不符 |
 | 6 | `stm32_regs_read {"addresses":["AFIO.MAPR"]}` | `SWJ_CFG` 非 0 | 固件把 SWD 关了（`.ioc` 问题） |
 
-### 12.3.6 调试期：拿不到数据
+### 13.3.6 调试期：拿不到数据
 
 | 症状 | 原因 | 处理 |
 |---|---|---|
@@ -157,7 +157,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | `mi 连不上，退回 -batch` | 有别的 gdb 连着同一个 server | 关掉另一个调试器（例如 VS Code） |
 | 读内存报 `Cannot access memory` | 地址非法 / 芯片在低功耗 / 调试口被关 | 查地址范围；查 SWD |
 
-## 12.4 症状速查表
+## 13.4 症状速查表
 
 | 你看到的现象 | 最可能的原因 | 一条命令验证 |
 |---|---|---|
@@ -177,9 +177,9 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | 寄存器读不到 | 地址不可读/调试口关 | 换地址；查 `AFIO.MAPR` |
 | MCP 工具列表空 | `args` 路径错 | 手测 `tools/list` |
 
-## 12.5 证据怎么收集（求助前必做）
+## 13.5 证据怎么收集（求助前必做）
 
-### 12.5.1 四个来源
+### 13.5.1 四个来源
 
 | 来源 | 怎么拿 | 用来判断 |
 |---|---|---|
@@ -188,7 +188,7 @@ node D:\work\dsh-stm32-forge\lib\cli\main.js tools --json | ConvertFrom-Json | M
 | 日志尾部 | `stm32_build` 的 `logTail`、`stm32_flash` 的 `logTail` | 工具链/探针问题 |
 | 证据目录 | `~/.stm32-forge/evidence/<日期>/<会话>/` | 时间线（谁在什么时候调了什么、结果如何） |
 
-### 12.5.2 一条命令导出结构化结果
+### 13.5.2 一条命令导出结构化结果
 
 ```powershell
 stm32forge doctor --dir D:\work\blink --json > doctor.json
@@ -197,7 +197,7 @@ stm32forge call stm32_build --args '{"projectDir":"D:\\work\\blink","foreground"
 
 `--json` 给的是工具原始返回值（不是渲染后的中文），最适合贴出去。
 
-### 12.5.3 求助模板（照这个贴，别人能一次看懂）
+### 13.5.3 求助模板（照这个贴，别人能一次看懂）
 
 ```
 【目标】在 STM32F103C8T6 上演 PC13 翻转
@@ -208,7 +208,7 @@ stm32forge call stm32_build --args '{"projectDir":"D:\\work\\blink","foreground"
 【最近改了什么】刚把 openocd.cfg 里的 adapter speed 从 4000 改成 1000
 ```
 
-## 12.6 本章验收
+## 13.6 本章验收
 
 | 判据 | 通过标准 |
 |---|---|

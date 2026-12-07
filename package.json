@@ -1,6 +1,6 @@
 {
   "name": "dsh-stm32-forge",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "STM32 Forge — 一套引擎、四个入口（DSH 插件 / MCP / CLI / SKILL）：工具链探测、.ioc 事务、CubeMX 生成、编译、烧录、调试、寄存器与串口。Engine-first STM32 toolchain for DeepSeek Harness, Claude Code, Codex, Kun and any MCP client.",
   "type": "module",
   "main": "lib/index.js",
@@ -38,7 +38,7 @@
     "test:size": "node scripts/pack-size.mjs",
     "check:guards": "node scripts/check-guards.mjs",
     "docs:tools": "node scripts/gen-tools-doc.mjs",
-    "docs:manual": "node scripts/build-manual.mjs && pwsh -NoProfile -File scripts/docx-typography.ps1 -In build/manual.docx -Out build/manual-styled.docx -HeaderText \"STM32 Forge 使用手册 v1.0.2\"",
+    "docs:manual": "node scripts/build-manual.mjs && pwsh -NoProfile -File scripts/docx-typography.ps1 -In build/manual.docx -Out build/manual-styled.docx -HeaderText \"STM32 Forge 使用手册 v1.0.3\"",
     "docs:manual:pages": "node scripts/toc-pages.mjs build/pass-a.pdf build/toc-pages.json",
     "docs:manual:verify": "node scripts/verify-manual.mjs build/final.pdf build/toc-pages.json"
   },

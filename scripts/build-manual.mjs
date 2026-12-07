@@ -135,10 +135,16 @@ const slug = (title) =>
     .replace(/[`*]/gu, "")
     .replace(/[^\p{L}\p{N}\s-]/gu, "")
     .replace(/\s+/gu, "-");
-const tocForRepo = ["# 目录", "", ...tocEntries.map((entry) => {
-  const indent = entry.level === 1 ? "" : entry.level === 2 ? "  " : "    ";
-  return `${indent}- [${entry.title}](#${slug(entry.title)})`;
-})].join("\n");
+const tocForRepo = [
+  "# 目录",
+  "",
+  ...tocEntries.map((entry) => {
+    const indent = entry.level === 1 ? "" : entry.level === 2 ? "  " : "    ";
+    return `${indent}- [${entry.title}](#${slug(entry.title)})`;
+  }),
+  "",
+  "全书共 14 章、267 个标题（三级编号）。打印版：[PDF](pdf/STM32-Forge-Manual-v1.0.3.pdf)；可编辑版：[Word](word/STM32-Forge-Manual-v1.0.3.docx)。",
+].join("\n");
 
 function assemble(tocText) {
   return sources
