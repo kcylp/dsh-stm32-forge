@@ -69,6 +69,12 @@
 - [x] 包体 < 5 MB：`npm pack` 压缩后 **2.01 MB**（护栏已加，>5 MB 直接失败）；解包 15.4 MB 是有意为之（离线可用），5 MB 以下的解包形态列为 v0.6 可选发行
 - [~] 单文件 ≤ 1500 行：CI 棘轮已上（`scripts/check-guards.mjs`），4 个历史文件锁在基线，只许变小；拆分排在 v0.6
 
+## v1.0.1 — 手把手手册 ✅
+
+- [x] `docs/MANUAL.md`：13 章、78 页完整手册（空目录→灯在闪的七步闭环、全专题、排错决策树、附录）
+- [x] `docs/pdf/STM32-Forge-Manual.pdf`：黑白、三级编号、页眉页码、目录页码两遍法校验（92 条 0 不一致）
+- [x] 构建链脚本化：`docs:manual` / `docs:manual:pages` / `docs:manual:verify`
+
 ## v1.0.0 — 文档发布 ✅
 
 - [x] `docs/INSTALL.md` 安装与部署手册（四种方式 / 三层验证 / 环境变量全表 / 排错 / 安全）
