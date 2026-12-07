@@ -1341,7 +1341,7 @@ export async function handleWebApi(input: {
         evidenceRoot: evidenceRoot(env),
         ringLimit: EVENT_RING_LIMIT,
         evidenceOverride:
-          typeof env.DSH_STM32_EVIDENCE === "string" && env.DSH_STM32_EVIDENCE.trim() !== "",
+          typeof env.STM32_FORGE_EVIDENCE === "string" && env.STM32_FORGE_EVIDENCE.trim() !== "",
         running: listRunning(wanted),
         self: pluginSelfCheck(),
       },

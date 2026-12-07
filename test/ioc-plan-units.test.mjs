@@ -9,7 +9,7 @@ import { parseIocEntries, summarizeIoc } from "../lib/engine/ioc.js";
 import { FIXTURE_ASSETS, FIXTURE_PROJECT, e2eWorkDir } from "./fixtures.mjs";
 
 // 引脚只查"名字是否合法"，但 doctor/型号相关代码会读资源包：统一指到夹具，绝不读真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 const DEMO_IOC = join(FIXTURE_PROJECT, "demo.ioc");
 const TMP = e2eWorkDir("ioc-test");
@@ -87,7 +87,7 @@ test("plan 只算不写：源文件 SHA-256 不变，候选文件已落盘", () 
   const report = planIocChanges({ projectDir, pins: [{ pin: "PA5", label: "led2", signal: "output" }] });
   assert.equal(report.ok, true, report.message);
   assert.equal(sha256Hex(readFileSync(iocPath, "utf8")), before, "plan 不许改 .ioc");
-  assert.equal(existsSync(join(projectDir, ".dsh-stm32", "plans", report.planId + ".ioc")), true);
+  assert.equal(existsSync(join(projectDir, ".stm32-forge", "plans", report.planId + ".ioc")), true);
   const keys = report.changes.map((change) => change.key);
   assert.ok(keys.includes("PA5.Signal"), "应写入 PA5.Signal");
   assert.ok(keys.includes("PA5.GPIO_Label"));
@@ -325,7 +325,7 @@ test("引脚表没变就不重写 Mcu.PinN（serialWire 已就位时一个 Mcu.P
 
 
 function candidateText(projectDir, planId) {
-  return readFileSync(join(projectDir, ".dsh-stm32", "plans", planId + ".ioc"), "utf8");
+  return readFileSync(join(projectDir, ".stm32-forge", "plans", planId + ".ioc"), "utf8");
 }
 
 test("peripherals(USART1)：一次写全引脚 Mode+Signal、Mcu.IPn、IPParameters", () => {
@@ -666,7 +666,7 @@ test("引脚名查询化：有 CubeMX db 时按 db 解析（db 里带后缀的�
   // db 里 PA2 故意叫 PA2-ALT：内置别名表里没有这条，只有真读 db 才会写对。
   writeFakeCubeMxDb(dbRoot, "STM32F103C(8-B)Tx", ["PA2-ALT", "PA3"]);
   const report = withEnv(
-    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir, peripherals: [{ name: "USART2" }] }),
   );
   assert.equal(report.ok, true, report.message);
@@ -680,7 +680,7 @@ test("引脚名查询化：没有 CubeMX db 时退回内置别名表，并在 wa
   const emptyRoot = join(TMP, "no-cubemx");
   mkdirSync(emptyRoot, { recursive: true });
   const report = withEnv(
-    { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir, peripherals: [{ name: "TIM2" }] }),
   );
   assert.equal(report.ok, true, report.message);
@@ -843,7 +843,7 @@ test("interrupts：写 9 段值、支持内联优先级、已存在时保留原�
   // 夹具资源包没有 SVD、这里也不给 db → 只能告警不能报错（离线也要能算）
   const emptyRoot = join(TMP, "no-cubemx-irq");
   mkdirSync(emptyRoot, { recursive: true });
-  const env = { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" };
+  const env = { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" };
   const report = withEnv(env, () => planIocChanges({ projectDir, interrupts: ["USART1", "EXTI9_5:2:3"] }));
   assert.equal(report.ok, true, report.message);
   const entries = parseIocEntries(candidateText(projectDir, report.planId));
@@ -875,7 +875,7 @@ test("interrupts：名字/优先级不合法直接报错（有 db 时按 db 实�
     ),
     "utf8",
   );
-  const env = { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" };
+  const env = { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" };
 
   const unknown = withEnv(env, () => planIocChanges({ projectDir, interrupts: ["SPI9"] }));
   assert.equal(unknown.ok, false);
@@ -897,7 +897,7 @@ test("Mcu.Pin 排序：有 db 时按 <Pin Position> 升序，虚拟脚永远最�
   // 这里让 PC15/PD0/PD1 不在 db 里（查不到 → 排在已知脚后面），PA5 排在最前 → 能看出真的按 Position 重排。
   writeFakeCubeMxDb(dbRoot, "STM32F103C(8-B)Tx", ["PA5", "PC13-TAMPER-RTC", "PC14-OSC32_IN"]);
   const report = withEnv(
-    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir, pins: [{ pin: "PA5", signal: "output" }] }),
   );
   assert.equal(report.ok, true, report.message);
@@ -928,7 +928,7 @@ test("Mcu.Pin 排序：没有 db 时保持原序（只把虚拟脚挪到最后�
     beforeOrder.push(pin);
   }
   const report = withEnv(
-    { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: emptyRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir, pins: [{ pin: "PA6", signal: "output" }] }),
   );
   assert.equal(report.ok, true, report.message);
@@ -972,7 +972,7 @@ test("serialWire 跨族：脚名与调试信号名都按 db 写（C0：PA14-BOOT
     ["DEBUG", "SYS"],
   );
   const plan = withEnv(
-    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir: TMP, serialWire: true }),
   );
   assert.equal(plan.ok, true, plan.message);
@@ -1017,7 +1017,7 @@ test("有引脚就补 functionlistsort 的 MX_GPIO_Init（C0 模板零引脚缺�
     ["DEBUG", "SYS"],
   );
   const plan = withEnv(
-    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir: TMP, serialWire: true }),
   );
   assert.equal(plan.ok, true, plan.message);
@@ -1025,7 +1025,7 @@ test("有引脚就补 functionlistsort 的 MX_GPIO_Init（C0 模板零引脚缺�
   assert.match(list, /1-SystemClock_Config-RCC-false-HAL-false,2-MX_GPIO_Init-GPIO-false-HAL-true,0-MX_CORTEX_M0\+_Init/u);
   // 已经有这一项时不许重复插。
   const again = withEnv(
-    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", DSH_STM32_NO_CONFIG: "1" },
+    { STM32_CUBEMX_ROOT: dbRoot, STM32_NO_DISCOVER: "1", STM32_FORGE_NO_CONFIG: "1" },
     () => planIocChanges({ projectDir: TMP, serialWire: true }),
   );
   assert.equal(

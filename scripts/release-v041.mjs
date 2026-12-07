@@ -22,7 +22,7 @@ edit("README.md", (text) => {
   );
   out = out.replace(
     "下一步：v0.4.1 做 **GBK/UTF-8 编码感知的源码读写**（中文注释工程）与构建间体积差；v0.5 做标识符换血（`STM32_FORGE_*`、`~/.stm32-forge`）与包体瘦身。",
-    "下一步：v0.5 做标识符换血（`DSH_STM32_*` → `STM32_FORGE_*`、`~/.dsh-stm32` → `~/.stm32-forge`）、包体压到 5 MB 以内、单文件 ≤1500 行。",
+    "下一步：v0.5 做标识符换血（`STM32_FORGE_*` → `STM32_FORGE_*`、`~/.stm32-forge` → `~/.stm32-forge`）、包体压到 5 MB 以内、单文件 ≤1500 行。",
   );
   return out;
 });
@@ -32,7 +32,7 @@ edit("CHANGELOG.md", (text) => {
 
 ### 新增
 - **UTF-16 源文件**：\`engine/text-file.ts\` 现在识别 UTF-16LE/BE（Windows 记事本「另存为 Unicode」、部分 Keil 老工程的真实形态）。LE 可读也可写回（BOM 与中文注释字节不变），BE 只读、写回时明确拒绝——因为 BE 的行分割是双字节对齐的，按字节拼接会切坏。
-- \`engine/size.ts\`：构建间体积快照（\`<工程>/.dsh-stm32/size.json\`）。\`stm32_build\` 成功后记一次并在 notes 里给带正负号的差值；工程卡刷新时也会记。没有基线就说"基线已记录"，没变就写 \`±0\`，绝不编一个数。
+- \`engine/size.ts\`：构建间体积快照（\`<工程>/.stm32-forge/size.json\`）。\`stm32_build\` 成功后记一次并在 notes 里给带正负号的差值；工程卡刷新时也会记。没有基线就说"基线已记录"，没变就写 \`±0\`，绝不编一个数。
 - GBK 这一层不需要新写：上游（jingyu，Apache-2.0）已有「检测 → 按行字节级拼接 → 非 ASCII 写入 GBK 时拒绝」的完整实现，本仓库保留并用原有 9 条用例继续守着（\`patchUserCode\` 在 GBK 文件里只改 USER CODE 块，中文注释字节不变）。
 
 ### 修

@@ -64,7 +64,7 @@ function specBridge() {
 
 t("自愈全流程：查无书 → 自动 SVD+载体+spec 抽取 → verified，二次调用不再建", async () => {
   const root = tmp("full");
-  const env = { DSH_STM32_FACTS: root };
+  const env = { STM32_FORGE_FACTS: root };
   const first = await ensureFacts("STM32C051C6T6", env, { allowNetwork: true, fetchImpl: siteFetch(), pdfTextBridge: specBridge() });
   assert.equal(first.built.attempted, true, "查无书必须动笔");
   assert.equal(first.built.ok, true, first.built.message);
@@ -82,7 +82,7 @@ t("自愈全流程：查无书 → 自动 SVD+载体+spec 抽取 → verified，
 
 t("没 spec 的芯片（F103）：书照建（SVD 成功、载体覆盖不过也没关系），found 但不拦烧", async () => {
   const root = tmp("nospec");
-  const env = { DSH_STM32_FACTS: root };
+  const env = { STM32_FORGE_FACTS: root };
   const r = await ensureFacts("STM32F103C8T6", env, { allowNetwork: true, fetchImpl: siteFetch(), pdfTextBridge: specBridge() });
   assert.equal(r.built.attempted, true);
   assert.equal(r.summary.hasSpec, false, "没有主题清单就不能拦用户");
@@ -91,7 +91,7 @@ t("没 spec 的芯片（F103）：书照建（SVD 成功、载体覆盖不过也
 
 t("离线且无缓存：不炸，summary 是 found=false 的未生成态", async () => {
   const root = tmp("offline");
-  const env = { DSH_STM32_FACTS: root };
+  const env = { STM32_FORGE_FACTS: root };
   const r = await ensureFacts("STM32L412KBT6", env, { allowNetwork: false, svdRoots: [tmp("empty")] });
   assert.equal(r.built.attempted, true);
   assert.equal(r.built.ok, false);
@@ -101,7 +101,7 @@ t("离线且无缓存：不炸，summary 是 found=false 的未生成态", async
 
 t("pymupdf 桥坏了：有清单但抽不出 → needs 指「机检没过」，不是「没清单」", async () => {
   const root = tmp("bridgefail");
-  const env = { DSH_STM32_FACTS: root };
+  const env = { STM32_FORGE_FACTS: root };
   const deadBridge = async () => ({ ok: false, pages: [], error: "python 没装 pymupdf", tried: ["python → ModuleNotFound"] });
   const r = await ensureFacts("STM32C051C6T6", env, { allowNetwork: true, fetchImpl: siteFetch(), pdfTextBridge: deadBridge });
   assert.equal(r.summary.found, true, "结构层不受桥影响");

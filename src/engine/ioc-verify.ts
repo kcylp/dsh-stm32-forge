@@ -11,7 +11,7 @@
  *
  * 纪律：
  * - **只对副本操作**。CubeMX 的 `config save` 会忽略给定路径、直接覆盖被 load 的那份文件，
- *   所以这里把 .ioc 复制到 `.dsh-stm32/verify/<stamp>/` 再跑，绝不碰工程里的 .ioc。
+ *   所以这里把 .ioc 复制到 `.stm32-forge/verify/<stamp>/` 再跑，绝不碰工程里的 .ioc。
  * - 只读结论：不生成代码、不改工程、不写 cmake。
  */
 
@@ -386,7 +386,7 @@ export function diffIocForVerify(
   beforeText: string,
   afterText: string,
   audit?: IocAuditInput | null,
-  /** 计划里写过的键（来自 <projectDir>/.dsh-stm32/plans/*.json）。null/缺省 = 不知道，按形状归类。 */
+  /** 计划里写过的键（来自 <projectDir>/.stm32-forge/plans/*.json）。null/缺省 = 不知道，按形状归类。 */
   planned?: ReadonlySet<string> | null,
   /** 时钟树里由 CubeMX 自己算的频率槽（db/plugins/clock/<ClockTree>.xml 的 refParameter）；null = 不知道。 */
   clockTreeDerived?: ReadonlySet<string> | null,
@@ -627,7 +627,7 @@ export interface IocVerifyReport {
 }
 
 /**
- * 读最近一次 ioc 计划写过的键（planIocChanges 落的 <projectDir>/.dsh-stm32/plans/<id>.json）。
+ * 读最近一次 ioc 计划写过的键（planIocChanges 落的 <projectDir>/.stm32-forge/plans/<id>.json）。
  *
  * 用途：区分「派生频率键由 CubeMX 自行重算」与「本插件算错」。读不到则返回 null（按形状归类），
  * 而不是让诊断失败——独立跑 verify 时本来就没有计划。

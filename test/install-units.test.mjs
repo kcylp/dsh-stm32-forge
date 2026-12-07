@@ -28,7 +28,7 @@ import {
 } from "../lib/data/toolchain-config.js";
 import { invalidPackageNames, registerEnvInstall } from "../lib/tools/env-install.js";
 
-delete process.env.DSH_STM32_NO_CONFIG;
+delete process.env.STM32_FORGE_NO_CONFIG;
 process.env.STM32_NO_DISCOVER = "1";
 delete process.env.STM32_BIN_DIRS;
 delete process.env.STM32_CUBEMX_ROOT;
@@ -46,7 +46,7 @@ const PACKAGES = [
 
 function tempDir(tag) {
   const dir = mkdtempSync(join(tmpdir(), "dsh-msys2-" + tag + "-"));
-  process.env.DSH_STM32_CONFIG = join(dir, "cfg", "config.json");
+  process.env.STM32_FORGE_CONFIG = join(dir, "cfg", "config.json");
   resetToolchainConfigCache();
   return dir;
 }
@@ -141,7 +141,7 @@ test("五个包都已装：pacman 一步跳过，绝不再跑 pacman -S（不升
   assert.equal(report.verify.ok, true);
   // 配置仍然写：已装好的机器也要留一份"工具链在哪"。
   assert.equal(report.config.written, true);
-  const written = JSON.parse(readFileSync(process.env.DSH_STM32_CONFIG, "utf8"));
+  const written = JSON.parse(readFileSync(process.env.STM32_FORGE_CONFIG, "utf8"));
   assert.equal(written.msys64.toLowerCase(), root.replaceAll("\\", "/").toLowerCase());
   rmSync(dir, { recursive: true, force: true });
 });
@@ -446,7 +446,7 @@ test("reg query 读不到（起不来/被拦）：不写 PATH、不拿空串备�
   );
   // PATH 失败不致命：配置照写，插件仍按配置里的绝对路径找工具。
   assert.equal(report.config.written, true);
-  const written = JSON.parse(readFileSync(process.env.DSH_STM32_CONFIG, "utf8"));
+  const written = JSON.parse(readFileSync(process.env.STM32_FORGE_CONFIG, "utf8"));
   assert.deepEqual(written.binDirs, [root.replaceAll("\\", "/") + "/ucrt64/bin"]);
   assert.equal(report.ok, true);
   rmSync(dir, { recursive: true, force: true });

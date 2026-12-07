@@ -19,6 +19,7 @@
 import { readFileSync } from "node:fs";
 
 import type { ToolDefinition } from "../types.js";
+import { adoptLegacyEnv } from "../engine/paths.js";
 import { createToolHost, renderToolResult } from "../mcp/host.js";
 
 function readVersion(): string {
@@ -142,6 +143,7 @@ async function runTool(
 }
 
 async function main(): Promise<number> {
+  adoptLegacyEnv();
   const parsed = parse(process.argv.slice(2));
   const verb = parsed.argv[0] ?? "help";
   const asJson = parsed.flags.get("json") === true;

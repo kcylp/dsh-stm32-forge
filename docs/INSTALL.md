@@ -122,7 +122,21 @@ await server.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
 | 生成代码 | STM32CubeMX（含内置 JRE）+ 对应固件包 | ST 官网装；`stm32_firmware_install` 可代下固件包 |
 | 读数据手册 | poppler（`pdftotext` / `pdftoppm`） | `pacman -S mingw-w64-ucrt-x86_64-poppler` |
 
-工具链位置有三层来源，优先级从高到低：工具参数（`binDirs` / `cubeMxRoots`）> 环境变量 > `~/.dsh-stm32/config.json` > 内置发现。
+工具链位置有四个来源，优先级从高到低：工具参数（`binDirs` / `cubeMxRoots`）> 环境变量 > `~/.stm32-forge/config.json` > 内置发现。
+
+### 环境变量（v0.5 起的新名字）
+
+| 变量 | 作用 | 旧名（仍识别） |
+|---|---|---|
+| `STM32_FORGE_HOME` | 数据根（配置 / 证据 / 快照 / 备忘），默认 `~/.stm32-forge` | `DSH_STM32_HOME` |
+| `STM32_FORGE_CONFIG` | 配置文件路径 | `DSH_STM32_CONFIG` |
+| `STM32_FORGE_CACHE` | 下载缓存 | `DSH_STM32_CACHE` |
+| `STM32_FORGE_DOWNLOADS` | 安装包下载目录 | `DSH_STM32_DOWNLOADS` |
+| `STM32_FORGE_EVIDENCE` | 证据目录 | `DSH_STM32_EVIDENCE` |
+| `STM32_FORGE_OFFLINE` | 设为 `1` 禁止联网下载 | `DSH_STM32_OFFLINE` |
+| `STM32_FORGE_ASSETS` / `STM32_FORGE_FACTS` | 覆盖资源目录 / 芯片事实目录 | `DSH_STM32_ASSETS` / `DSH_STM32_FACTS` |
+
+旧变量不需要手工改名：三个入口（DSH 插件、MCP server、CLI）启动时会把 `DSH_STM32_*` **复制**成 `STM32_FORGE_*`（新名已存在则不覆盖）。数据目录同理：`~/.stm32-forge` 不存在而 `~/.dsh-stm32` 存在时**改名一次**；改名失败（跨盘 / 被占用）就原地继续用旧目录，功能不降级。
 
 ---
 

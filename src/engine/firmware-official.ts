@@ -28,9 +28,9 @@ import { runStreaming } from "./subprocess-runner.js";
 
 const DEFAULT_BASE = "https://sw-center.st.com/packs/resource/firmware/";
 
-/** 官网固件仓库根（末尾带斜杠）。DSH_STM32_FIRMWARE_BASE 可指向镜像/本地假服务器（测试用）。 */
+/** 官网固件仓库根（末尾带斜杠）。STM32_FORGE_FIRMWARE_BASE 可指向镜像/本地假服务器（测试用）。 */
 export function officialFirmwareBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const override = env["DSH_STM32_FIRMWARE_BASE"];
+  const override = env["STM32_FORGE_FIRMWARE_BASE"];
   if (override !== undefined && override.trim() !== "") {
     const trimmed = override.trim();
     return trimmed.endsWith("/") ? trimmed : trimmed + "/";

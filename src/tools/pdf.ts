@@ -173,7 +173,7 @@ const outputSchema: JsonSchema = {
 
 export function popplerDirs(): string[] {
   const config = resolveSearchConfig(process.env);
-  const extra = (process.env["DSH_STM32_BIN_DIRS"] ?? "")
+  const extra = (process.env["STM32_FORGE_BIN_DIRS"] ?? "")
     .split(";")
     .map((dir) => dir.trim())
     .filter((dir) => dir !== "");

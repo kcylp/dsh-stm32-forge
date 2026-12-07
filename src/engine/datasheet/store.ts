@@ -50,11 +50,11 @@ const DEFAULT_GAP_MS = 1500;
 
 let lastRequestAt = 0;
 
-/** 缓存根目录：`DSH_STM32_DATASHEETS` 优先，否则 `~/.dsh-stm32/datasheets`。 */
+/** 缓存根目录：`STM32_FORGE_DATASHEETS` 优先，否则 `~/.stm32-forge/datasheets`。 */
 export function datasheetCacheDir(env: Record<string, string | undefined> = process.env): string {
-  const explicit = (env["DSH_STM32_DATASHEETS"] ?? "").trim();
+  const explicit = (env["STM32_FORGE_DATASHEETS"] ?? "").trim();
   if (explicit !== "") return explicit;
-  return join(env["USERPROFILE"]?.trim() || homedir(), ".dsh-stm32", "datasheets");
+  return join(env["USERPROFILE"]?.trim() || homedir(), ".stm32-forge", "datasheets");
 }
 
 export function isLcscCode(value: string): boolean {
@@ -166,7 +166,7 @@ function clearNegative(cacheDir: string, code: string): void {
 }
 
 function gapMs(): number {
-  const fromEnv = Number.parseInt(process.env["DSH_STM32_DS_MIN_GAP_MS"] ?? "", 10);
+  const fromEnv = Number.parseInt(process.env["STM32_FORGE_DS_MIN_GAP_MS"] ?? "", 10);
   return Number.isFinite(fromEnv) && fromEnv >= 0 ? fromEnv : DEFAULT_GAP_MS;
 }
 
@@ -209,7 +209,7 @@ export async function ensureDatasheet(codeSpec: string, options: EnsureOptions =
     return { ok: true, cached: true, entry: existing, file: entryFile(cacheDir, existing) };
   }
   if (options.offline ?? false) {
-    return { ok: false, error: "离线模式（DSH_STM32_OFFLINE=1），本地没有 " + code + " 的手册" };
+    return { ok: false, error: "离线模式（STM32_FORGE_OFFLINE=1），本地没有 " + code + " 的手册" };
   }
   if (!(options.refresh ?? false)) {
     const reason = negativeReason(cacheDir, code);

@@ -49,11 +49,11 @@ export interface IocSnapshotReport {
   entries: number;
 }
 
-/** 基线目录：默认 `~/.dsh-stm32/ioc-snapshots`，可用 DSH_STM32_SNAPSHOTS 覆盖。 */
+/** 基线目录：默认 `~/.stm32-forge/ioc-snapshots`，可用 STM32_FORGE_SNAPSHOTS 覆盖。 */
 export function snapshotRoot(env: NodeJS.ProcessEnv = process.env): string {
-  const custom = env.DSH_STM32_SNAPSHOTS;
+  const custom = env.STM32_FORGE_SNAPSHOTS;
   if (typeof custom === "string" && custom.trim() !== "") return resolve(custom.trim());
-  return join(homedir(), ".dsh-stm32", "ioc-snapshots");
+  return join(homedir(), ".stm32-forge", "ioc-snapshots");
 }
 
 /** 一个工程一份基线，文件名取工程绝对路径的短哈希，换机器不冲突。 */
@@ -192,15 +192,15 @@ export interface IocRestoreReport {
 
 export type IocRestoreResult = { ok: true; report: IocRestoreReport } | { ok: false; error: string };
 
-/** 写 .ioc 前的备份目录：`<工程>/.dsh-stm32/backups`。 */
+/** 写 .ioc 前的备份目录：`<工程>/.stm32-forge/backups`。 */
 export function iocBackupDir(projectDir: string): string {
-  return join(projectDir, ".dsh-stm32", "backups");
+  return join(projectDir, ".stm32-forge", "backups");
 }
 
 /**
  * 把一个键写回基线里的值（S42）。
  *
- * 只改这一行，其余字节原样保留；写之前先备份到 `.dsh-stm32/backups`。
+ * 只改这一行，其余字节原样保留；写之前先备份到 `.stm32-forge/backups`。
  * 基线里没有的键直接拒绝——不猜该填什么。
  */
 export function restoreIocKey(

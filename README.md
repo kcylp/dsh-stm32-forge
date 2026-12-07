@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/kcylp/dsh-stm32-forge/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![tests](https://img.shields.io/badge/offline%20tests-1212%20pass-brightgreen)](docs/ROADMAP.md)
+[![tests](https://img.shields.io/badge/offline%20tests-1217%20pass-brightgreen)](docs/ROADMAP.md)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4a6cf7)](https://github.com/deepseek-ai/deepseek-harness)
 [![mcp](https://img.shields.io/badge/MCP%20stdio-ready-purple)](docs/MCP.md)
 
@@ -93,9 +93,9 @@ node lib/cli/main.js flash  --dir D:\work\blink
 
 ## 状态
 
-`v0.4.1`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1208 pass / 0 fail`。
+`v0.5.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1208 pass / 0 fail`。
 
-v0.4.1 补上**源码编码的最后一公里与体积差**：UTF-16LE 源文件可读可写（BOM 与中文注释字节不变）、UTF-16BE 只读且明确拒绝写回、`stm32_build` 每次成功后记一次体积快照并在 notes 里给「Flash +200 B（+20.00%），RAM -20 B」。v0.4.0 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）吸收了**工程事实与可读性**：
+v0.5.0 完成**身份上的收尾**：数据目录 `~/.stm32-forge`（旧 `~/.dsh-stm32` 自动改名一次）、环境变量 `STM32_FORGE_*`（旧 `DSH_STM32_*` 在入口处自动映射，一个不丢）、CI 加两道护栏（单文件行数棘轮、assets 体积预算）。v0.4.1 补上**源码编码的最后一公里与体积差**：UTF-16LE 源文件可读可写（BOM 与中文注释字节不变）、UTF-16BE 只读且明确拒绝写回、`stm32_build` 每次成功后记一次体积快照并在 notes 里给「Flash +200 B（+20.00%），RAM -20 B」。v0.4.0 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）吸收了**工程事实与可读性**：
 
 - `stm32_project_card`：采集芯片 / Flash·RAM / 时钟 / 调试口 / 引脚 / 外设 / 中断 / 构建系统 / 产物，写进 `dsh/mcu.json`（schema `dsh-mcu/2`）。**工具链无关**，读别的插件写的卡不认识的字段原样保留，换芯片时先给 diff。
 - **人话能力清单**：串口通信、I2C 总线、PWM、模拟采样……每条都带证据（`.ioc` 的键或源码里的 `HAL_*` 调用），不是猜出来的能力表。

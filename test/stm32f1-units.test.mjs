@@ -18,7 +18,7 @@ import { DeviceFactError, deviceFactsSource, findChipFact, loadDeviceFacts, pars
 import { FIXTURE_ASSETS } from "./fixtures.mjs";
 
 // 事实只从资源包缓存读：单测统一指到夹具（20 颗真实 CPN），绝不读开发机真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 const FW_STARTUP = "D:/app/STM32CubeMX/Repository/STM32Cube_FW_F1_V1.8.7/Drivers/CMSIS/Device/ST/STM32F1xx/Source/Templates/gcc";
 
@@ -178,7 +178,7 @@ test("内置资源里没收录的型号：返回 chip=null + 人话（不再拿 
 
 test("没有内置资源时：findChipFact=null，requireChipFact 抛结构化错误并提示重装插件", () => {
   const emptyRoot = mkdtempSync(join(tmpdir(), "dsh-stm32-noassets-"));
-  const env = { ...process.env, DSH_STM32_ASSETS: emptyRoot };
+  const env = { ...process.env, STM32_FORGE_ASSETS: emptyRoot };
 
   assert.equal(deviceFactsSource(env), "none");
   const facts = loadDeviceFacts(env);
@@ -200,14 +200,14 @@ test("没有内置资源时：findChipFact=null，requireChipFact 抛结构化�
   );
 
   // resolveF1Chip 走同一份事实：没缓存就明确失败，不许静默成功
-  const previous = process.env.DSH_STM32_ASSETS;
-  process.env.DSH_STM32_ASSETS = emptyRoot;
+  const previous = process.env.STM32_FORGE_ASSETS;
+  process.env.STM32_FORGE_ASSETS = emptyRoot;
   try {
     const { chip, reason } = resolveF1Chip("STM32F103C8T6");
     assert.equal(chip, null);
     assert.match(reason, /stm32_assets verify/u);
   } finally {
-    process.env.DSH_STM32_ASSETS = previous;
+    process.env.STM32_FORGE_ASSETS = previous;
   }
 });
 

@@ -28,7 +28,7 @@ const PY_CODE = [
 ].join("\n");
 
 function pythonCandidates(env: NodeJS.ProcessEnv): string[] {
-  const custom = (env.DSH_STM32_PYTHON ?? "").trim();
+  const custom = (env.STM32_FORGE_PYTHON ?? "").trim();
   if (custom !== "") return [custom];
   return ["python", "python3", "py"];
 }
@@ -60,5 +60,5 @@ export const defaultPdfTextBridge: PdfTextBridge = async (pdfPath, pages) => {
       tried.push(py + " → JSON 解析失败：" + (error instanceof Error ? error.message : String(error)).slice(0, 120));
     }
   }
-  return { ok: false, pages: [], error: "pymupdf 桥全候选都没跑通（给某个解释器装 pymupdf，或用 DSH_STM32_PYTHON 指定）", tried };
+  return { ok: false, pages: [], error: "pymupdf 桥全候选都没跑通（给某个解释器装 pymupdf，或用 STM32_FORGE_PYTHON 指定）", tried };
 };

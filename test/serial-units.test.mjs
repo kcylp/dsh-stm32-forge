@@ -14,14 +14,14 @@ const bridgeScript = fileURLToPath(new URL("./fixtures/serial-fake-bridge.mjs", 
 const root = mkdtempSync(join(tmpdir(), "dsh-stm32-serial-units-"));
 process.env.USERPROFILE = root;
 process.env.HOME = root;
-// run-units.mjs 会设 DSH_STM32_NO_CONFIG=1（让所有配置当不存在）；这里要测端口记忆的落盘，
+// run-units.mjs 会设 STM32_FORGE_NO_CONFIG=1（让所有配置当不存在）；这里要测端口记忆的落盘，
 // 但配置文件已经指向临时目录，所以直接把它摘掉。
-delete process.env.DSH_STM32_NO_CONFIG;
-process.env.DSH_STM32_SERIAL_HOME = join(root, "sessions");
-process.env.DSH_STM32_SERIAL_CONFIG = join(root, "serial.json");
-process.env.DSH_STM32_SERIAL_BRIDGE = bridgeScript;
+delete process.env.STM32_FORGE_NO_CONFIG;
+process.env.STM32_FORGE_SERIAL_HOME = join(root, "sessions");
+process.env.STM32_FORGE_SERIAL_CONFIG = join(root, "serial.json");
+process.env.STM32_FORGE_SERIAL_BRIDGE = bridgeScript;
 process.env.OS = "Windows_NT";
-process.env.DSH_STM32_SERIAL_PORTS = JSON.stringify([
+process.env.STM32_FORGE_SERIAL_PORTS = JSON.stringify([
   {
     port: "COM7",
     description: "STLink Virtual COM Port",
@@ -293,7 +293,7 @@ test("status：报告会话、桥、文件大小", async () => {
 });
 
 test("status：残留（stale）会话目录能被指出来", async () => {
-  const staleDir = join(process.env.DSH_STM32_SERIAL_HOME, "dead-session");
+  const staleDir = join(process.env.STM32_FORGE_SERIAL_HOME, "dead-session");
   mkdirSync(staleDir, { recursive: true });
   writeFileSync(join(staleDir, "bridge.pid"), "2147483646", "utf8");
   writeFileSync(join(staleDir, "status.json"), JSON.stringify({ state: "open", pid: 2147483646, sessionId: "dead-session", port: "COM9" }), "utf8");
@@ -355,7 +355,7 @@ test("idle：bridge 按 idleTimeoutMs 自行退出，之后 read 报 no-session"
 
 
 test("open 超时：收掉慢桥，不留活孤儿", async () => {
-  const report = await withEnv({ DSH_STM32_SERIAL_FAKE_SLOW_OPEN_MS: "7000" }, () => call({ action: "open", port: "COM7" }));
+  const report = await withEnv({ STM32_FORGE_SERIAL_FAKE_SLOW_OPEN_MS: "7000" }, () => call({ action: "open", port: "COM7" }));
   assertShape(report, "open");
   assert.equal(report.ok, false);
   assert.equal(report.serialError?.kind, "bridge-start-timeout", JSON.stringify(report.serialError));
@@ -391,7 +391,7 @@ test("并发 open：只起一个桥，另一个 already-open", async () => {
 
 test("open 失败分类：port-busy / access-denied / port-not-found", async () => {
   for (const kind of ["port-busy", "access-denied"]) {
-    const report = await withEnv({ DSH_STM32_SERIAL_FAKE_FAIL: kind }, () => call({ action: "open", port: "COM7" }));
+    const report = await withEnv({ STM32_FORGE_SERIAL_FAKE_FAIL: kind }, () => call({ action: "open", port: "COM7" }));
     assertShape(report, "open");
     assert.equal(report.ok, false);
     assert.equal(report.serialError?.kind, kind, JSON.stringify(report.serialError));
@@ -476,7 +476,7 @@ test("read：不给 maxLines/maxBytes 时用打开会话时的值", async () => 
 });
 
 test("status：活着的孤儿桥能被指出来", async () => {
-  const orphanDir = join(process.env.DSH_STM32_SERIAL_HOME, "orphan-session");
+  const orphanDir = join(process.env.STM32_FORGE_SERIAL_HOME, "orphan-session");
   mkdirSync(orphanDir, { recursive: true });
   writeFileSync(join(orphanDir, "bridge.pid"), String(process.pid), "utf8");
   writeFileSync(

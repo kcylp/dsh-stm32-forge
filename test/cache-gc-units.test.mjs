@@ -8,7 +8,7 @@ import { pruneLegacyEntries, writeCacheIndex, readCacheIndex } from "../lib/engi
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "dsh-gc-"));
-  return { root, env: { ...process.env, DSH_STM32_CACHE: root } };
+  return { root, env: { ...process.env, STM32_FORGE_CACHE: root } };
 }
 
 function entry(root, id, dir, bytes) {

@@ -6,10 +6,10 @@
  * SVD 里这些都有：外设 baseAddress + 寄存器 addressOffset + 字段 bitOffset/bitWidth。
  *
  * 数据来源只有一个：内置资源 插件内置 assets/ 的 device/f1/svd/<line>.json，装到
- * <DSH_STM32_ASSETS 根或 ~/.dsh-stm32/assets>/<version>/device/f1/svd/ 之后复用。
+ * <STM32_FORGE_ASSETS 根或 ~/.stm32-forge/assets>/<version>/device/f1/svd/ 之后复用。
  * 兼容两种布局：
  *   · 装好的缓存：<root>/<version>/device/f1/svd/103.json（install.json 里有 version）；
- *   · 直接检出/自定义布局：<root>/device/f1/svd/103.json（开发时把 DSH_STM32_ASSETS 指到资源脚本 scripts/assets/）。
+ *   · 直接检出/自定义布局：<root>/device/f1/svd/103.json（开发时把 STM32_FORGE_ASSETS 指到资源脚本 scripts/assets/）。
  *
  * 关键约定：
  *   · SVD 只在 profile=full 里。缺了不是"静默降级"，而是结构化失败 + 可直接照做的提示
@@ -355,7 +355,7 @@ interface SvdLocation {
 /**
  * 可能装着 SVD 的目录，按优先级：
  *   1. 已安装的资源版本（新 → 旧，listInstalledVersions 已排好）；
- *   2. 未分版本的自定义布局（DSH_STM32_ASSETS 直接指到资源脚本 scripts/assets//自建目录）。
+ *   2. 未分版本的自定义布局（STM32_FORGE_ASSETS 直接指到资源脚本 scripts/assets//自建目录）。
  */
 function svdLocations(env: NodeJS.ProcessEnv): SvdLocation[] {
   const out: SvdLocation[] = [];
@@ -525,7 +525,7 @@ export function parseSvd(text: string, filePath = "", version = "", expectedLine
  * 按 line 读 SVD：成功返回 { device, failure: null }，失败返回 { device: null, failure }。
  *
  * 不抛异常（工具卡片照常渲染）；需要"没有就报错"的调用方用 requireSvd()。
- * env 默认 process.env：DSH_STM32_ASSETS 可以换根（测试一律指到 test/fixtures，不碰真实 home）。
+ * env 默认 process.env：STM32_FORGE_ASSETS 可以换根（测试一律指到 test/fixtures，不碰真实 home）。
  */
 export function loadSvd(line: string, env: NodeJS.ProcessEnv = process.env): SvdLoad {
   const wanted = (line ?? "").trim();

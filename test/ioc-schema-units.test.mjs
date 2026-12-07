@@ -24,7 +24,7 @@ import { parseIocEntries } from "../lib/engine/ioc.js";
 
 import { FIXTURE_ASSETS, FIXTURE_PROJECT, e2eWorkDir } from "./fixtures.mjs";
 
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 const DEMO_IOC = join(FIXTURE_PROJECT, "demo.ioc");
 const TMP = e2eWorkDir("ioc-schema-test");
@@ -42,7 +42,7 @@ function freshProject() {
 }
 
 function candidateText(projectDir, planId) {
-  return readFileSync(join(projectDir, ".dsh-stm32", "plans", planId + ".ioc"), "utf8");
+  return readFileSync(join(projectDir, ".stm32-forge", "plans", planId + ".ioc"), "utf8");
 }
 
 const ENTITIES = ["mcu", "pin", "shared-signal", "nvic", "dma", "peripheral", "rcc", "project"];

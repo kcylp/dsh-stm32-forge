@@ -338,7 +338,7 @@ export function buildTargets(config: SearchConfig): ProbeTarget[] {
       impact: "原理图读取、电路设计的构建与检查、制造文件与交付包导出全部不可用；固件编译、烧录、调试不受影响。",
       install: [
         "官网安装：kicad.org/download 选 Windows 10.x 安装包，默认目录会被自动检索",
-        "非默认目录：配置 DSH_STM32_KICAD_ROOT 指向安装根目录（内含 bin/ 与 share/kicad/）",
+        "非默认目录：配置 STM32_FORGE_KICAD_ROOT 指向安装根目录（内含 bin/ 与 share/kicad/）",
         "安装自检命令：kicad-cli version（应输出 10.x）",
       ],
       verify: "kicad-cli version",

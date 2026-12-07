@@ -7,7 +7,7 @@
  *   · list    内置资源版本、profile=core/full 的文件清单、本地在不在、占多大；
  *   · refresh 旧名字，保留兼容：等价于 verify（资源和插件同版本，没有「刷新」这回事）；
  *   · verify  逐文件 sha256 复核（怀疑安装不完整 / 被杀软修改 / 手工改动 assets/ 时执行）；
- *   · prune   只清 DSH_STM32_ASSETS 覆盖目录下的历史版本，内置资源永不删除。
+ *   · prune   只清 STM32_FORGE_ASSETS 覆盖目录下的历史版本，内置资源永不删除。
  *
  * 失败不抛：都返回 ok:false + 人话原因；缺文件只可能是插件安装不完整，提示重装插件，
  * 而不是让用户去「联网 refresh」——已经没有那个通道了。
@@ -141,7 +141,7 @@ interface AssetsValue {
 }
 
 export interface AssetsToolOptions {
-  /** 测试注入环境变量（DSH_STM32_ASSETS 指到临时目录），生产不传。 */
+  /** 测试注入环境变量（STM32_FORGE_ASSETS 指到临时目录），生产不传。 */
   env?: NodeJS.ProcessEnv;
 }
 
@@ -167,7 +167,7 @@ export function registerAssets(ctx: DshContext, options: AssetsToolOptions = {})
     name: ASSETS_TOOL,
     description:
       "查看 / 校验插件内置的 STM32 资源（随包发布，在 assets/：device 事实层 device/<族>/chips.json 与 device/f1/svd、ioc 模板、链接脚本；profile=full 另含 startup/ 与 headers/）。" +
-      "不需要联网下载：action=list 看当前版本、文件清单、在不在、占多大；refresh 是 verify 的旧名（等价，保留兼容）；verify 逐文件复核 manifest 的 sha256（怀疑装坏时用）；prune 只清 DSH_STM32_ASSETS 覆盖目录下的历史版本，内置资源永不删除。" +
+      "不需要联网下载：action=list 看当前版本、文件清单、在不在、占多大；refresh 是 verify 的旧名（等价，保留兼容）；verify 逐文件复核 manifest 的 sha256（怀疑装坏时用）；prune 只清 STM32_FORGE_ASSETS 覆盖目录下的历史版本，内置资源永不删除。" +
       "缺文件说明插件安装不完整：返回 ok=false + 人话原因，建议重装插件，而不是去联网刷新——下载通道已经移除。",
     parameters: {
       type: "object",
@@ -176,7 +176,7 @@ export function registerAssets(ctx: DshContext, options: AssetsToolOptions = {})
         action: {
           type: "string",
           enum: ["list", "refresh", "verify", "prune"],
-          description: "list（默认，看内置版本/清单/占用）/ refresh（= verify，旧名保留）/ verify（逐文件 sha256 复核）/ prune（只清 DSH_STM32_ASSETS 下历史版本）。",
+          description: "list（默认，看内置版本/清单/占用）/ refresh（= verify，旧名保留）/ verify（逐文件 sha256 复核）/ prune（只清 STM32_FORGE_ASSETS 下历史版本）。",
         },
         profile: {
           type: "string",
@@ -185,7 +185,7 @@ export function registerAssets(ctx: DshContext, options: AssetsToolOptions = {})
         },
         version: {
           type: "string",
-          description: "list / verify 指定版本；不填用内置版本（或 DSH_STM32_ASSETS 下最新历史版本）。",
+          description: "list / verify 指定版本；不填用内置版本（或 STM32_FORGE_ASSETS 下最新历史版本）。",
         },
         keep: {
           type: "number",
@@ -268,7 +268,7 @@ export function registerAssets(ctx: DshContext, options: AssetsToolOptions = {})
         }
         value.ok = true;
         value.version = state.version;
-        value.source = state.bundled ? "bundled（插件内置）" : "cache（DSH_STM32_ASSETS）";
+        value.source = state.bundled ? "bundled（插件内置）" : "cache（STM32_FORGE_ASSETS）";
         for (const target of profileFiles(state.manifest, profile)) {
           const localPath = path.join(state.versionDir, target.path);
           let present = false;
@@ -303,7 +303,7 @@ export function registerAssets(ctx: DshContext, options: AssetsToolOptions = {})
         });
         value.ok = result.ok;
         value.version = result.version;
-        value.source = readLocalManifest(env, args.version).bundled ? "bundled（插件内置）" : "cache（DSH_STM32_ASSETS）";
+        value.source = readLocalManifest(env, args.version).bundled ? "bundled（插件内置）" : "cache（STM32_FORGE_ASSETS）";
         value.fileCount = result.fileCount;
         value.totalBytes = result.totalBytes;
         value.files = result.files.map((file) => ({

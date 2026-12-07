@@ -49,7 +49,7 @@ export const SCAFFOLD_PROJECT_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/u;
  * 工程内的状态目录名。这里自己写一份常量而不是 import generate.ts 的 STATE_DIR：
  * 两个引擎互不依赖（避免 generate → scaffold 的循环），改名时以 ioc-plan / code-patch 的约定为准。
  */
-const STATE_DIR = ".dsh-stm32";
+const STATE_DIR = ".stm32-forge";
 
 export interface ScaffoldRequest {
   targetDir: string;
@@ -354,7 +354,7 @@ function backupStamp(tag: string): string {
 }
 
 /**
- * 覆盖前把**将被模板覆盖**的同名文件复制到 `<工程>/.dsh-stm32/backups/<stamp>-<tag>/` 下（保留相对路径）。
+ * 覆盖前把**将被模板覆盖**的同名文件复制到 `<工程>/.stm32-forge/backups/<stamp>-<tag>/` 下（保留相对路径）。
  *
  * 为什么要备份：overwrite=true 表示用户选择"快速重建"，不应同时丢失 .ioc 的引脚/时钟、
  * 或 main.c 里的 USER CODE。备份失败会**抛错**，由调用方转成失败报告——一个字节都不写。

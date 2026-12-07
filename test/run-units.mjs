@@ -165,7 +165,7 @@ function tail(out, n) {
   return lines.slice(-n).join("\n    ");
 }
 
-// 单测不许把「最近用过的工程」写进开发机真实的 ~/.dsh-stm32：resolveProjectDir 每跑一次都会记一笔，
+// 单测不许把「最近用过的工程」写进开发机真实的 ~/.stm32-forge：resolveProjectDir 每跑一次都会记一笔，
 // 于是 web-api 的「缺参数回 400」用例会被本机备忘变成 200。整轮换到临时根目录。
 const memoHome = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-stm32-units-home-"));
 
@@ -227,9 +227,9 @@ for (const name of suites) {
       maxBuffer: 64 * 1024 * 1024,
       // 别再继承 stderr：子进程（reg.exe 之类）的噪音会直接糊到终端上，还打乱套件输出。
       stdio: ["ignore", "pipe", "pipe"],
-      // 单测不许受开发机上真实存在的 ~/.dsh-stm32/config.json 影响（装了工具链的机器上
+      // 单测不许受开发机上真实存在的 ~/.stm32-forge/config.json 影响（装了工具链的机器上
       // search-roots 的"默认候选"断言会因此变红）；toolchain-units 自己会清掉这个变量再测配置读取。
-      env: { ...process.env, DSH_STM32_NO_CONFIG: "1", DSH_STM32_HOME: memoHome },
+      env: { ...process.env, STM32_FORGE_NO_CONFIG: "1", STM32_FORGE_HOME: memoHome },
     });
   } catch (error) {
     out = String(error.stdout ?? "") + String(error.stderr ?? "");

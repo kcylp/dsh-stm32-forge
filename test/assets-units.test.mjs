@@ -132,7 +132,7 @@ function tempRoot() {
 }
 
 function envFor(root) {
-  return { DSH_STM32_ASSETS: root };
+  return { STM32_FORGE_ASSETS: root };
 }
 
 /* ------------------------------ 工具宿主 ------------------------------ */
@@ -160,18 +160,18 @@ async function runTool(env, args) {
   return value;
 }
 
-const BUNDLED_ENV = { DSH_STM32_ASSETS: "" };
+const BUNDLED_ENV = { STM32_FORGE_ASSETS: "" };
 
 /* ------------------------------ 用例 ------------------------------ */
 
-test("assetsRootInfo：默认指向插件内置 assets/，DSH_STM32_ASSETS 仍可覆盖", () => {
+test("assetsRootInfo：默认指向插件内置 assets/，STM32_FORGE_ASSETS 仍可覆盖", () => {
   const bundled = assetsRootInfo(BUNDLED_ENV);
   assert.equal(bundled.root, bundledAssetsRoot());
   assert.match(bundled.origin, /插件内置/u);
   assert.ok(existsSync(join(bundled.root, "manifest.json")), "内置 assets/ 必须有 manifest.json");
 
-  const override = assetsRootInfo({ DSH_STM32_ASSETS: "D:/tmp/some-assets" });
-  assert.match(override.origin, /DSH_STM32_ASSETS/u);
+  const override = assetsRootInfo({ STM32_FORGE_ASSETS: "D:/tmp/some-assets" });
+  assert.match(override.origin, /STM32_FORGE_ASSETS/u);
   assert.match(override.root, /some-assets/u);
 });
 

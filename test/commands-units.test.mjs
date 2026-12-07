@@ -141,11 +141,11 @@ await check("缺工具链时三条命令把门禁警告放在第一行（B8）",
   const saved = {
     binDirs: process.env.STM32_BIN_DIRS,
     noDiscover: process.env.STM32_NO_DISCOVER,
-    noConfig: process.env.DSH_STM32_NO_CONFIG,
+    noConfig: process.env.STM32_FORGE_NO_CONFIG,
   };
   process.env.STM32_BIN_DIRS = process.cwd();
   process.env.STM32_NO_DISCOVER = "1";
-  process.env.DSH_STM32_NO_CONFIG = "1";
+  process.env.STM32_FORGE_NO_CONFIG = "1";
   try {
     for (const name of ["stm32-flash", "stm32-build", "stm32-debug"]) {
       const { ctx, commands } = makeContext("D:/proj");
@@ -157,7 +157,7 @@ await check("缺工具链时三条命令把门禁警告放在第一行（B8）",
     for (const [key, value] of [
       ["STM32_BIN_DIRS", saved.binDirs],
       ["STM32_NO_DISCOVER", saved.noDiscover],
-      ["DSH_STM32_NO_CONFIG", saved.noConfig],
+      ["STM32_FORGE_NO_CONFIG", saved.noConfig],
     ]) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

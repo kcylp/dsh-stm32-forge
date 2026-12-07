@@ -7,7 +7,7 @@
  * <project>/
  *   program/     STM32 程序：.ioc 与 CMakeLists.txt（缺省名，可用 conf 改）
  *   hardware/    KiCad 工程：.kicad_pro 与 .kicad_sch（缺省名，可用 conf 改）
- *   .dsh-stm32/  插件自己的数据（证据、备份、快照），类似 .vscode
+ *   .stm32-forge/  插件自己的数据（证据、备份、快照），类似 .vscode
  *   dsh-stm32.conf
  * ```
  *
@@ -30,7 +30,7 @@ const FIRMWARE_CANDIDATES: readonly string[] = ["program", "firmware", "app", "u
 const HARDWARE_CANDIDATES: readonly string[] = ["hardware", "kicad", "hw", "pcb"];
 
 /** 扫描 KiCad 工程时跳过的目录名：历史版本、构建产物、插件自己的数据。 */
-const SCAN_SKIP: readonly string[] = [".history", "build", "node_modules", ".dsh-stm32", "Gerber", "bom"];
+const SCAN_SKIP: readonly string[] = [".history", "build", "node_modules", ".stm32-forge", "Gerber", "bom"];
 
 export interface ProjectLayout {
   /** 工程根（用户选中的那层）。 */
@@ -39,7 +39,7 @@ export interface ProjectLayout {
   readonly firmwareDir: string;
   /** KiCad 目录；找不到时为空串。 */
   readonly hardwareDir: string;
-  /** 插件数据目录（`<project>/.dsh-stm32`），可能存在也可能不存在。 */
+  /** 插件数据目录（`<project>/.stm32-forge`），可能存在也可能不存在。 */
   readonly configDir: string;
   /** 判定依据，写进报告便于解释「为什么选了这个目录」。 */
   readonly notes: readonly string[];
@@ -209,7 +209,7 @@ export function resolveProjectLayout(projectDir: string): ProjectLayout {
     projectDir: root,
     firmwareDir,
     hardwareDir,
-    configDir: join(root, ".dsh-stm32"),
+    configDir: join(root, ".stm32-forge"),
     notes,
   };
 }

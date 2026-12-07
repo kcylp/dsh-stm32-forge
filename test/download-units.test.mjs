@@ -34,7 +34,7 @@ async function withServer(body, fn) {
 }
 
 test("J-Link 计划是直链 + 官方 SHA256；ST 两件是 manual", () => {
-  const jlink = planDownload("jlink", { env: { DSH_STM32_DOWNLOADS: "D:/tmp/downloads" } });
+  const jlink = planDownload("jlink", { env: { STM32_FORGE_DOWNLOADS: "D:/tmp/downloads" } });
   assert.equal(jlink.mode, "direct");
   assert.match(jlink.url, /^https:\/\//u);
   assert.equal(jlink.expectedSha256.length, 64);
@@ -50,7 +50,7 @@ test("J-Link 计划是直链 + 官方 SHA256；ST 两件是 manual", () => {
 
 test("J-Link 镜像覆盖必须同时给 URL 和 SHA256，否则回默认官方源", () => {
   const fallback = planDownload("jlink", {
-    env: { DSH_STM32_JLINK_URL: "https://mirror.example/JLink.exe" },
+    env: { STM32_FORGE_JLINK_URL: "https://mirror.example/JLink.exe" },
   });
   assert.match(fallback.url, /files\.nordicsemi\.com/u, "只给 URL 不收：没有哈希的 exe 不能下");
   assert.equal(fallback.expectedSha256.length, 64);
@@ -58,8 +58,8 @@ test("J-Link 镜像覆盖必须同时给 URL 和 SHA256，否则回默认官方�
   const hash = sha("mirror-installer");
   const pinned = planDownload("jlink", {
     env: {
-      DSH_STM32_JLINK_URL: "https://mirror.example/tools/JLink_Windows_V818.exe",
-      DSH_STM32_JLINK_SHA256: hash,
+      STM32_FORGE_JLINK_URL: "https://mirror.example/tools/JLink_Windows_V818.exe",
+      STM32_FORGE_JLINK_SHA256: hash,
     },
   });
   assert.equal(pinned.url, "https://mirror.example/tools/JLink_Windows_V818.exe");
@@ -67,14 +67,14 @@ test("J-Link 镜像覆盖必须同时给 URL 和 SHA256，否则回默认官方�
   assert.match(pinned.targetPath, /JLink_Windows_V818\.exe$/u);
 
   const badHash = planDownload("jlink", {
-    env: { DSH_STM32_JLINK_URL: "https://mirror.example/JLink.exe", DSH_STM32_JLINK_SHA256: "not-a-hash" },
+    env: { STM32_FORGE_JLINK_URL: "https://mirror.example/JLink.exe", STM32_FORGE_JLINK_SHA256: "not-a-hash" },
   });
   assert.match(badHash.url, /files\.nordicsemi\.com/u, "哈希格式不对也回默认源");
 });
 
-test("下载目录：DSH_STM32_DOWNLOADS 覆盖", () => {
-  const info = downloadRootInfo({ DSH_STM32_DOWNLOADS: "D:/tmp/x" });
-  assert.equal(info.origin, "DSH_STM32_DOWNLOADS");
+test("下载目录：STM32_FORGE_DOWNLOADS 覆盖", () => {
+  const info = downloadRootInfo({ STM32_FORGE_DOWNLOADS: "D:/tmp/x" });
+  assert.equal(info.origin, "STM32_FORGE_DOWNLOADS");
   assert.match(info.root, /tmp[\\/]x$/u);
 });
 

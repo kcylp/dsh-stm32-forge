@@ -5,9 +5,9 @@
  * 放在同一个文件里必然出现「这一行属于谁」的歧义，工程描述还常被写进 `fw/` 这类子目录。
  * 规范位置：
  *
- * - 工作区索引：`<工作区>/.dsh-stm32/workspace.conf`
+ * - 工作区索引：`<工作区>/.stm32-forge/workspace.conf`
  * - 工程描述：  `<工程根>/dsh-stm32.conf`（`ioc=`/`build=` 一律相对工程根）
- * - 插件状态：  `<工程根>/.dsh-stm32/`
+ * - 插件状态：  `<工程根>/.stm32-forge/`
  *
  * 归位动作只有两类：子目录里的工程描述并回工程根；工程根里的索引行搬到上一级的工作区索引。
  */
@@ -124,7 +124,7 @@ export function planLayoutFix(input: string): LayoutFixReport {
         kind: "index-move",
         from: rootConf,
         to: indexPathOf(workspaceRoot),
-        note: "工作区索引从工程根挪到 " + basename(workspaceRoot) + "/.dsh-stm32/workspace.conf（" + String(projects.length) + " 项）",
+        note: "工作区索引从工程根挪到 " + basename(workspaceRoot) + "/.stm32-forge/workspace.conf（" + String(projects.length) + " 项）",
       });
       for (const entry of projects) {
         const abs = resolve(projectDir, entry);

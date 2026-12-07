@@ -16,7 +16,7 @@ import { join } from "node:path";
 
 import type { GenerateLayout } from "./generate-script.js";
 
-/** 缓存文件名（放在工程的 .dsh-stm32/ 下，跟着工程走）。 */
+/** 缓存文件名（放在工程的 .stm32-forge/ 下，跟着工程走）。 */
 export const CACHE_FILE = "generate-cache.json";
 
 /** 缓存格式版本：结构变了就 +1，旧缓存自动失效。 */

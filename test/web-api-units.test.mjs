@@ -32,8 +32,8 @@ function tempEnv(tag) {
   return {
     dir,
     file: path.join(dir, "config.json"),
-    // 显式构造 env：不能带 DSH_STM32_NO_CONFIG（run-units 会给子进程设它）。
-    env: { DSH_STM32_CONFIG: path.join(dir, "config.json") },
+    // 显式构造 env：不能带 STM32_FORGE_NO_CONFIG（run-units 会给子进程设它）。
+    env: { STM32_FORGE_CONFIG: path.join(dir, "config.json") },
   };
 }
 
@@ -305,7 +305,7 @@ test("GET /ioc-keys：读引脚的 .ioc 键，缺参数与缺 .ioc 各自报错"
 
 test("监视登记表：GET 只读清单，POST 才改（S191 回归）", async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-watch-"));
-  const deps = { subprocess: fakeSubprocess, env: { DSH_STM32_HOME: home } };
+  const deps = { subprocess: fakeSubprocess, env: { STM32_FORGE_HOME: home } };
   removeAllWatches(watchState);
   // GET 以前被 needsBody 的否定链漏掉，面板一打开就 405；有回归就钉在这里。
   const list = await handleWebApi({ method: "GET", path: WEB_API_PREFIX + "/watch", deps });
@@ -324,7 +324,7 @@ test("监视登记表：GET 只读清单，POST 才改（S191 回归）", async 
 
 test("串口面板：状态可读、开参数严格校验、关空会话不报错", async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-serial-"));
-  const env = { DSH_STM32_SERIAL_HOME: home };
+  const env = { STM32_FORGE_SERIAL_HOME: home };
   const deps = { subprocess: fakeSubprocess, env };
   const status = await handleWebApi({ method: "GET", path: WEB_API_PREFIX + "/serial", deps });
   assert.equal(status.status, 200);
@@ -472,7 +472,7 @@ test("工程类接口缺 projectDir 时回 400，不再回落到进程工作目�
   // 隔离备忘文件：否则同一台机器上「最近用过的工程」会让这里变成 200。
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "s84-nomemo-"));
   for (const path of ["pinout", "clocks", "interrupts", "ioc-diff", "ioc-sync"]) {
-    const response = await handleWebApi({ method: "GET", path: WEB_API_PREFIX + "/" + path, query: {}, deps: { subprocess: fakeSubprocess, env: { DSH_STM32_HOME: home } } });
+    const response = await handleWebApi({ method: "GET", path: WEB_API_PREFIX + "/" + path, query: {}, deps: { subprocess: fakeSubprocess, env: { STM32_FORGE_HOME: home } } });
     assert.equal(response.status, 400, path + " 缺 projectDir 应回 400");
     assert.match(String(response.body.error), /projectDir 不能为空/u, path + " 的提示要说清缺什么");
   }
@@ -699,7 +699,7 @@ test("GET /status：返回事件计数、会话键与证据目录", async () => 
   const result = await handleWebApi({
     method: "GET",
     path: WEB_API_PREFIX + "/status",
-    deps: { subprocess: fakeSubprocess, env: { DSH_STM32_EVIDENCE: "D:/evidence" } },
+    deps: { subprocess: fakeSubprocess, env: { STM32_FORGE_EVIDENCE: "D:/evidence" } },
   });
   assert.equal(result.status, 200);
   assert.equal(result.body.ok, true);
@@ -830,7 +830,7 @@ test("GET /evidence 与 /replay：列出证据文件、逐行还原事件、拒�
   const other = path.join(root, "2026-11-12", "sess-b");
   fs.mkdirSync(other, { recursive: true });
   fs.writeFileSync(path.join(other, "events-130000.jsonl"), lines[0] + "\n", "utf8");
-  const deps = { subprocess: fakeSubprocess, env: { DSH_STM32_EVIDENCE: root } };
+  const deps = { subprocess: fakeSubprocess, env: { STM32_FORGE_EVIDENCE: root } };
 
   const listed = await handleWebApi({ method: "GET", path: WEB_API_PREFIX + "/evidence", query: {}, deps: deps });
   assert.equal(listed.status, 200);
@@ -869,7 +869,7 @@ test("GET /evidence 与 /replay：列出证据文件、逐行还原事件、拒�
   fs.rmSync(root, { recursive: true, force: true });
 });
 test("GET /ioc-diff 与 POST /ioc-diff/save：无基线先提示，记下基线后比出改动", async () => {
-  const env = { DSH_STM32_SNAPSHOTS: fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-ioc-snap-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-ioc-snap-")) };
   const deps = { subprocess: fakeSubprocess, env: env };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-ioc-"));
   fs.writeFileSync(path.join(dir, "demo.ioc"), "Mcu.CPN=STM32F103C8T6\nMcu.IP0=NVIC\n", "utf8");
@@ -924,7 +924,7 @@ test("GET /ioc-diff 与 POST /ioc-diff/save：无基线先提示，记下基线�
   });
   assert.equal(noKey.status, 400);
   assert.ok(String(noKey.body.error).includes("key"));
-  fs.rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  fs.rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   fs.rmSync(dir, { recursive: true, force: true });
 });
 test("GET /clocks：读工程 .ioc 的 RCC 频率与分频，缺 .ioc 回 409", async () => {
@@ -1223,7 +1223,7 @@ test("POST /interrupts/priorities：批量改优先级，缺 names 回 400", asy
 test("POST /ioc-diff/restore-all：没有差异时回空清单，有差异时写回并备份", async () => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-restoreall-"));
   const snapshots = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-web-restoreall-snap-"));
-  const deps = { subprocess: fakeSubprocess, env: { DSH_STM32_SNAPSHOTS: snapshots } };
+  const deps = { subprocess: fakeSubprocess, env: { STM32_FORGE_SNAPSHOTS: snapshots } };
   fs.writeFileSync(path.join(project, "demo.ioc"), ["Mcu.CPN=STM32F103C8T6", "Mcu.IP0=NVIC"].join("\n") + "\n", "utf8");
   assert.equal((await handleWebApi({ method: "POST", path: WEB_API_PREFIX + "/ioc-diff/save", query: {}, body: JSON.stringify({ projectDir: project }), deps })).status, 200);
 
@@ -1260,7 +1260,7 @@ test("没有会话目录时不再退到「最近用过的工程」（S91 撤掉�
   fs.writeFileSync(path.join(home, "last-workspace.txt"), root + "\n", "utf8");
 
   setSessionWorkspaceResolver(null);
-  const res = await handleWebApi({ method: "GET", path: "/dsh-stm32/api/pinout", query: {}, deps: { subprocess: fakeSubprocess, env: { DSH_STM32_HOME: home } } });
+  const res = await handleWebApi({ method: "GET", path: "/dsh-stm32/api/pinout", query: {}, deps: { subprocess: fakeSubprocess, env: { STM32_FORGE_HOME: home } } });
   assert.equal(res.status, 400, "备忘文件属于上一轮工作区，不能当成本会话的工程");
   assert.match(String(res.body.error), /projectDir 不能为空/u);
 });

@@ -34,6 +34,8 @@ export function forgeHomeDir(env: NodeJS.ProcessEnv = process.env): string {
 
 export interface EnvAdoption {
   adopted: string[];
+  /** true = 这次没做事（入口被调用第二次），adopted 必然为空。 */
+  alreadyAdopted?: boolean;
   /** 数据目录从旧名换到新名的结果。 */
   home: { path: string; migrated: boolean; note: string };
 }
@@ -44,8 +46,9 @@ let adoption: EnvAdoption | null = null;
  * 入口处调用一次（DSH 的 apply、MCP 的 createToolHost、CLI 的 main）。
  * 幂等：重复调用只会在第一次真正做事。
  */
-export function adoptLegacyEnv(env: NodeJS.ProcessEnv = process.env): EnvAdoption {
-  if (adoption !== null) return adoption;
+export function adoptLegacyEnv(env: NodeJS.ProcessEnv = process.env, home: string = homedir()): EnvAdoption {
+  // 第二次调用不再搬：返回记忆下来的 home，但 adopted 为空，免得调用方重复打印"已映射 N 个"。
+  if (adoption !== null) return { adopted: [], home: adoption.home, alreadyAdopted: true };
   const adopted: string[] = [];
   for (const [key, value] of Object.entries(env)) {
     if (!key.startsWith(LEGACY_ENV_PREFIX) || key === `${LEGACY_ENV_PREFIX}HOME`) continue;
@@ -55,17 +58,16 @@ export function adoptLegacyEnv(env: NodeJS.ProcessEnv = process.env): EnvAdoptio
     env[next] = value;
     adopted.push(`${key} → ${next}`);
   }
-  adoption = { adopted, home: migrateHome(env) };
+  adoption = { adopted, home: migrateHome(env, home) };
   return adoption;
 }
 
 /** 只在第一次调用时尝试把 `~/.dsh-stm32` 改名成 `~/.stm32-forge`。 */
-function migrateHome(env: NodeJS.ProcessEnv): EnvAdoption["home"] {
+function migrateHome(env: NodeJS.ProcessEnv, home: string = homedir()): EnvAdoption["home"] {
   const legacy = env[`${LEGACY_ENV_PREFIX}HOME`];
   if (typeof legacy === "string" && legacy !== "") {
     return { path: legacy, migrated: false, note: "用的是 DSH_STM32_HOME 指定的目录（旧变量，仍有效）" };
   }
-  const home = homedir();
   const legacyPath = join(home, LEGACY_HOME_NAME);
   const forgePath = join(home, FORGE_HOME_NAME);
   if (existsSync(forgePath)) {

@@ -52,7 +52,7 @@ import { outputSchema as firmwareInstallSchema } from "../lib/tools/firmware-ins
 import { outputSchema as regsSchema } from "../lib/tools/regs.js";
 
 // 设备事实只从资源包缓存读（内置表已删）：指到夹具，绝不读开发机真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 const MISSING_DIR = "D:/__dsh_stm32_missing_project__";
 
@@ -537,8 +537,8 @@ test("stm32_cache list / fetch 缺参 / fetch 认不出型号 / purge 都符合 
   const tool = collectTools(registerCache, forbiddenSubprocess).get("stm32_cache");
   assert.ok(tool, "stm32_cache 应已注册");
   const work = e2eWorkDir("cache-tool");
-  const before = process.env.DSH_STM32_CACHE;
-  process.env.DSH_STM32_CACHE = join(work, "cache");
+  const before = process.env.STM32_FORGE_CACHE;
+  process.env.STM32_FORGE_CACHE = join(work, "cache");
   try {
     const listed = await tool.execute({}, exec);
     reportProblems("stm32_cache(list)", cacheSchema, listed);
@@ -563,8 +563,8 @@ test("stm32_cache list / fetch 缺参 / fetch 认不出型号 / purge 都符合 
     assert.equal(purge.ok, true);
     assert.match(purge.message, /本来就是空的/u);
   } finally {
-    if (before === undefined) delete process.env.DSH_STM32_CACHE;
-    else process.env.DSH_STM32_CACHE = before;
+    if (before === undefined) delete process.env.STM32_FORGE_CACHE;
+    else process.env.STM32_FORGE_CACHE = before;
     rmSync(work, { recursive: true, force: true });
   }
 });

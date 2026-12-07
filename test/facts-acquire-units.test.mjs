@@ -105,7 +105,7 @@ t("acquireRm：rm-facts 正常读入；坏 JSON 记 error 但不炸", async () =
 
 t("buildFacts：SVD + rm-facts → schema2、sources 双类、needs 空；readFactsFor 判定已验证", async () => {
   const facts = tmpDir("full");
-  const rep = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, rmFactsPath: RMFIX, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, rmFactsPath: RMFIX, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep.ok, true, rep.message);
   assert.equal(rep.semantics, 10);
   assert.deepEqual(rep.needs, []);
@@ -115,7 +115,7 @@ t("buildFacts：SVD + rm-facts → schema2、sources 双类、needs 空；readFa
   const pkg = JSON.parse(fs.readFileSync(path.join(facts, "stm32c0", "STM32C031", "facts.json"), "utf8"));
   assert.equal(pkg.schema, 2);
   assert.equal(pkg.rmDoc.id, "RM0490");
-  const sum = readFactsFor("STM32C031F6P6", { DSH_STM32_FACTS: facts });
+  const sum = readFactsFor("STM32C031F6P6", { STM32_FORGE_FACTS: facts });
   assert.equal(sum.found, true);
   assert.equal(sum.verified, true);
   assert.equal(sum.semantics, 10);
@@ -123,19 +123,19 @@ t("buildFacts：SVD + rm-facts → schema2、sources 双类、needs 空；readFa
 
 t("buildFacts：缺 rm-facts → 降级：semantics=0、needs 指路、readFactsFor 只读", async () => {
   const facts = tmpDir("degraded");
-  const rep = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep.ok, true, rep.message);
   assert.equal(rep.semantics, 0);
   assert.equal(rep.needs.length, 1);
   assert.match(rep.needs[0], /RM 手册与 rm-facts 抽取/u);
-  const sum = readFactsFor("STM32C031F6P6", { DSH_STM32_FACTS: facts });
+  const sum = readFactsFor("STM32C031F6P6", { STM32_FORGE_FACTS: facts });
   assert.equal(sum.verified, false, "flash 门禁据此拒绝");
   assert.match(sum.needs[0], /rm-facts/u, "needs 从 pkg.needs 读回");
 });
 
 t("buildFacts：SVD 完全拿不到 → 失败并列出尝试，不写 facts.json", async () => {
   const facts = tmpDir("nosvd");
-  const rep = await buildFacts({ part: "STM32C051C6T6", svdRoots: [tmpDir("empty")], outDir: path.join(facts, "stm32c0", "STM32C051"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep = await buildFacts({ part: "STM32C051C6T6", svdRoots: [tmpDir("empty")], outDir: path.join(facts, "stm32c0", "STM32C051"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep.ok, false);
   assert.match(rep.message, /SVD/u);
   assert.equal(fs.existsSync(path.join(facts, "stm32c0", "STM32C051", "facts.json")), false);
@@ -153,16 +153,16 @@ t("buildFacts：跨线套用拒收（包级门禁）——老式条目无 applie
       { id: "x3", statement: "RDP 默认档", source: { page: 53 } },
     ],
   }, null, 1), "utf8");
-  const rep = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: legacy, rmLines: ["STM32C011", "STM32C031"], outDir: path.join(facts, "stm32c0", "STM32C051"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: legacy, rmLines: ["STM32C011", "STM32C031"], outDir: path.join(facts, "stm32c0", "STM32C051"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep.ok, true, rep.message);
   assert.equal(rep.semantics, 0, "doc.lines/--rm-lines 不含 STM32C051：3 条老式语义必须全部拒收");
   assert.ok(rep.needs.some((n) => n.includes("不含 STM32C051")), rep.needs.join("|"));
-  const sum = readFactsFor("STM32C051C6T6", { DSH_STM32_FACTS: facts });
+  const sum = readFactsFor("STM32C051C6T6", { STM32_FORGE_FACTS: facts });
   assert.equal(sum.verified, false, "flash 门禁据此拒绝烧录");
   // 现行自动抽取 fixtures：条目级 appliesTo 六线全含，C051 正常采信
-  const ok51 = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: RMFIX, outDir: path.join(facts, "stm32c0", "STM32C051"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const ok51 = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: RMFIX, outDir: path.join(facts, "stm32c0", "STM32C051"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(ok51.semantics, 10, "R4 落地：C051 直接用现行 fixtures 就该 verified");
-  assert.equal(readFactsFor("STM32C051C6T6", { DSH_STM32_FACTS: facts }).verified, true);
+  assert.equal(readFactsFor("STM32C051C6T6", { STM32_FORGE_FACTS: facts }).verified, true);
 });
 
 t("buildFacts：条目级 appliesTo 优先于包级 doc.lines（新数据形状）", async () => {
@@ -177,16 +177,16 @@ t("buildFacts：条目级 appliesTo 优先于包级 doc.lines（新数据形状�
     ],
   }), "utf8");
   const facts = tmpDir("itemlevel-facts");
-  const rep51 = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: f, outDir: path.join(facts, "stm32c0", "STM32C051"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep51 = await buildFacts({ part: "STM32C051C6T6", svdPath: FIXTURE, rmFactsPath: f, outDir: path.join(facts, "stm32c0", "STM32C051"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep51.semantics, 1, "条目 a 按 appliesTo 命中；无 appliesTo 的 b 受 doc.lines=[C011] 拦截");
   assert.deepEqual(rep51.semantics === 1 ? ["a"] : [], ["a"]);
-  const rep31 = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, rmFactsPath: f, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { DSH_STM32_FACTS: facts }, allowNetwork: false });
+  const rep31 = await buildFacts({ part: "STM32C031F6P6", svdPath: FIXTURE, rmFactsPath: f, outDir: path.join(facts, "stm32c0", "STM32C031"), env: { STM32_FORGE_FACTS: facts }, allowNetwork: false });
   assert.equal(rep31.semantics, 0, "a 被条目级 appliesTo 剔、b 被包级 doc.lines 剔：两层门禁各管各的");
 
 });
 
 t("readFactsFor：没有 facts → needs 指向 build-facts CLI", () => {
-  const sum = readFactsFor("STM32H563MKIP", { DSH_STM32_FACTS: tmpDir("none") });
+  const sum = readFactsFor("STM32H563MKIP", { STM32_FORGE_FACTS: tmpDir("none") });
   assert.equal(sum.found, false);
   assert.match(sum.needs[0], /build-facts\.mjs --part STM32H563MKIP/u);
 });

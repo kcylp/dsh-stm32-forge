@@ -54,12 +54,12 @@ const SVD_BADLINE = join(FIXTURES, "svd", "badline");
 /** 指向一个不存在的根：模拟"资源包没装"。 */
 const SVD_NOWHERE = join(FIXTURES, "svd", "definitely-not-installed");
 
-const flatEnv = { DSH_STM32_ASSETS: SVD_FLAT };
-const versionedEnv = { DSH_STM32_ASSETS: SVD_VERSIONED };
-const badlineEnv = { DSH_STM32_ASSETS: SVD_BADLINE };
-const nowhereEnv = { DSH_STM32_ASSETS: SVD_NOWHERE };
+const flatEnv = { STM32_FORGE_ASSETS: SVD_FLAT };
+const versionedEnv = { STM32_FORGE_ASSETS: SVD_VERSIONED };
+const badlineEnv = { STM32_FORGE_ASSETS: SVD_BADLINE };
+const nowhereEnv = { STM32_FORGE_ASSETS: SVD_NOWHERE };
 /** 现有夹具资源包：只有 core profile、没有 svd 目录（验证"只装了 core"的提示）。 */
-const coreEnv = { DSH_STM32_ASSETS: FIXTURE_ASSETS };
+const coreEnv = { STM32_FORGE_ASSETS: FIXTURE_ASSETS };
 
 const LINE = "103";
 
@@ -235,7 +235,7 @@ test("位域解码：值为 0 / 非法值", () => {
   assert.equal(errorOf(() => decodeRegisterValue(resolve("RCC.CR"), -1)).code, "value-invalid");
 });
 
-test("加载：未分版本布局（DSH_STM32_ASSETS 直接指到根）", () => {
+test("加载：未分版本布局（STM32_FORGE_ASSETS 直接指到根）", () => {
   resetSvdCache();
   const loaded = loadSvd(LINE, flatEnv);
   assert.equal(loaded.failure, null);
@@ -332,7 +332,7 @@ test("缓存失效：文件 size/mtime 变了要重读（资源包升级不能�
     const target = join(svdDir, "103.json");
     const source = readFileSync(join(SVD_FLAT, "device", "f1", "svd", "103.json"), "utf8");
     writeFileSync(target, source);
-    const env = { DSH_STM32_ASSETS: dir };
+    const env = { STM32_FORGE_ASSETS: dir };
     assert.equal(loadSvdForLine(LINE, env).device, "STM32F103xx");
     assert.equal(svdCacheStats().reads, 1);
     writeFileSync(target, source.replace('"device": "STM32F103xx"', '"device": "STM32F103RE"') + "\n");
@@ -384,7 +384,7 @@ test("小工具：parseAddressText / formatAddress / formatOffset / 常量", () 
 
 const BIN_DIRS = fakeBinDirs("regs");
 
-/** 纯函数用例里的 planRegReads：显式带上夹具环境的 DSH_STM32_ASSETS（工具路径由 withAssets 改 process.env）。 */
+/** 纯函数用例里的 planRegReads：显式带上夹具环境的 STM32_FORGE_ASSETS（工具路径由 withAssets 改 process.env）。 */
 const planWith = (refs, device) => planRegReads(refs, device, flatEnv);
 /** 测试里永远不真的去探测 3333（本机可能恰好占着）。 */
 const NOT_BUSY = async () => false;
@@ -495,15 +495,15 @@ async function startToolSession(options = {}) {
   };
 }
 
-/** 临时把 DSH_STM32_ASSETS 指到某个夹具根（工具内部读的是 process.env）。 */
+/** 临时把 STM32_FORGE_ASSETS 指到某个夹具根（工具内部读的是 process.env）。 */
 async function withAssets(dir, fn) {
-  const previous = process.env.DSH_STM32_ASSETS;
-  process.env.DSH_STM32_ASSETS = dir;
+  const previous = process.env.STM32_FORGE_ASSETS;
+  process.env.STM32_FORGE_ASSETS = dir;
   try {
     return await fn();
   } finally {
-    if (previous === undefined) delete process.env.DSH_STM32_ASSETS;
-    else process.env.DSH_STM32_ASSETS = previous;
+    if (previous === undefined) delete process.env.STM32_FORGE_ASSETS;
+    else process.env.STM32_FORGE_ASSETS = previous;
   }
 }
 
@@ -659,7 +659,7 @@ test("formatBits / decorateSamples / describeRegSample：置位位域与读不�
 });
 
 test("resolveProjectSvd：.ioc 型号 → line（SVD 在） / 没装 SVD → 提示 full profile", () => {
-  const withSvd = resolveProjectSvd(FIXTURE_PROJECT, { DSH_STM32_ASSETS: SVD_FLAT });
+  const withSvd = resolveProjectSvd(FIXTURE_PROJECT, { STM32_FORGE_ASSETS: SVD_FLAT });
   assert.equal(withSvd.cpn, "STM32F103C8T6");
   assert.equal(withSvd.line, "103");
   assert.notEqual(withSvd.device, null);
@@ -668,7 +668,7 @@ test("resolveProjectSvd：.ioc 型号 → line（SVD 在） / 没装 SVD → 提
   assert.match(withSvd.note, /5 个外设/u);
   assert.match(withSvd.note, /21 个寄存器/u);
 
-  const withoutSvd = resolveProjectSvd(FIXTURE_PROJECT, { DSH_STM32_ASSETS: SVD_NOWHERE });
+  const withoutSvd = resolveProjectSvd(FIXTURE_PROJECT, { STM32_FORGE_ASSETS: SVD_NOWHERE });
   assert.equal(withoutSvd.line, "103", "型号里能推断出 line，但文件读不到");
   assert.equal(withoutSvd.device, null);
   assert.match(withoutSvd.note, /SVD 只在 profile=full/u);

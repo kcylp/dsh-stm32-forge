@@ -7,7 +7,7 @@
  *     所以默认只给官方页面；用户自己下载后可以把本地安装包路径交给工具做校验。
  *   - 本模块绝不 spawn 安装器，也不请求管理员权限。
  *
- * 下载目录：DSH_STM32_DOWNLOADS 覆盖，默认 %LOCALAPPDATA%\dsh-stm32\downloads。
+ * 下载目录：STM32_FORGE_DOWNLOADS 覆盖，默认 %LOCALAPPDATA%\dsh-stm32\downloads。
  */
 
 import { createHash } from "node:crypto";
@@ -86,11 +86,11 @@ export function isDownloadComponent(value: string): value is DownloadComponent {
   return value === "jlink" || value === "cubemx" || value === "cubeprogrammer";
 }
 
-/** 下载目录：DSH_STM32_DOWNLOADS 覆盖，其次 LOCALAPPDATA，再退 USERPROFILE、临时目录。 */
+/** 下载目录：STM32_FORGE_DOWNLOADS 覆盖，其次 LOCALAPPDATA，再退 USERPROFILE、临时目录。 */
 export function downloadRootInfo(env: NodeJS.ProcessEnv = process.env): DownloadRootInfo {
-  const override = (env.DSH_STM32_DOWNLOADS ?? "").trim();
+  const override = (env.STM32_FORGE_DOWNLOADS ?? "").trim();
   if (override !== "") {
-    return { root: path.resolve(expandHome(override, env)), origin: "DSH_STM32_DOWNLOADS" };
+    return { root: path.resolve(expandHome(override, env)), origin: "STM32_FORGE_DOWNLOADS" };
   }
   const localAppData = (env.LOCALAPPDATA ?? "").trim();
   if (localAppData !== "") {
@@ -121,8 +121,8 @@ export function planDownload(
   if (component === "jlink") {
     // 官方只有一条可校验的直链。允许内网镜像覆盖，但必须同时给 sha256——
     // 没有哈希的覆盖会让"下载 J-Link"变成"执行一个来源不明的 exe"，一律拒绝并回默认源。
-    const overrideUrl = (env.DSH_STM32_JLINK_URL ?? "").trim();
-    const overrideSha = (env.DSH_STM32_JLINK_SHA256 ?? "").trim().toLowerCase();
+    const overrideUrl = (env.STM32_FORGE_JLINK_URL ?? "").trim();
+    const overrideSha = (env.STM32_FORGE_JLINK_SHA256 ?? "").trim().toLowerCase();
     const useOverride = /^https?:\/\//iu.test(overrideUrl) && /^[0-9a-f]{64}$/u.test(overrideSha);
     const url = useOverride ? overrideUrl : JLINK_DOWNLOAD.url;
     const sha256 = useOverride ? overrideSha : JLINK_DOWNLOAD.sha256;

@@ -58,12 +58,12 @@ export const log = (...parts) => console.log("[" + new Date().toISOString().slic
  *
  * 不复制 build/：CMakeCache.txt 里记的是绝对路径，复制过来后 cmake 会报
  * "CMakeCache.txt directory ... is different"，而且 ninja 退出码是 0（假成功）。
- * 也不复制 .dsh-stm32/：锁与备份都属于原工程。
+ * 也不复制 .stm32-forge/：锁与备份都属于原工程。
  */
 export function freshCopy(source, target) {
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
-  const skip = [join(source, "build"), join(source, ".dsh-stm32")];
+  const skip = [join(source, "build"), join(source, ".stm32-forge")];
   cpSync(source, target, {
     recursive: true,
     filter: (src) => !src.includes(".e2e") && !skip.includes(src),
@@ -71,14 +71,14 @@ export function freshCopy(source, target) {
   return target;
 }
 
-/** 目录下的文件数（递归，跳过 .dsh-stm32 备份）。 */
+/** 目录下的文件数（递归，跳过 .stm32-forge 备份）。 */
 export function countFiles(dir) {
   if (!existsSync(dir)) return 0;
   let total = 0;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === ".dsh-stm32") continue;
+      if (entry.name === ".stm32-forge") continue;
       total += countFiles(full);
     } else if (statSync(full).isFile()) total += 1;
   }

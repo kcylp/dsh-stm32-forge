@@ -22,6 +22,8 @@ jobs:
         run: pnpm run typecheck
       - name: Build
         run: pnpm run build
+      - name: Guards (file length ratchet, asset budget)
+        run: node scripts/check-guards.mjs
       - name: Unit suite (offline, no board, no toolchain)
         run: node test/run-units.mjs
       - name: Verify committed lib/ matches src/

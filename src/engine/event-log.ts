@@ -48,7 +48,7 @@ const POLICY_LIMITS = {
 } as const;
 
 function readPolicyConfig(env: NodeJS.ProcessEnv): Record<string, unknown> | null {
-  const flag = env["DSH_STM32_NO_CONFIG"];
+  const flag = env["STM32_FORGE_NO_CONFIG"];
   if (flag === "1" || flag === "true") return null;
   try {
     const text = readFileSync(toolchainConfigPath(env), "utf8");
@@ -88,9 +88,9 @@ function pickNumber(
  */
 export function evidencePolicy(env: NodeJS.ProcessEnv = process.env): EvidencePolicy {
   const config = readPolicyConfig(env);
-  const flush = pickNumber("flushSeconds", "DSH_STM32_EVIDENCE_FLUSH_SECONDS", env, config);
-  const days = pickNumber("keepDays", "DSH_STM32_EVIDENCE_KEEP_DAYS", env, config);
-  const sessions = pickNumber("keepSessions", "DSH_STM32_EVIDENCE_KEEP_SESSIONS", env, config);
+  const flush = pickNumber("flushSeconds", "STM32_FORGE_EVIDENCE_FLUSH_SECONDS", env, config);
+  const days = pickNumber("keepDays", "STM32_FORGE_EVIDENCE_KEEP_DAYS", env, config);
+  const sessions = pickNumber("keepSessions", "STM32_FORGE_EVIDENCE_KEEP_SESSIONS", env, config);
   return {
     flushSeconds: flush.value,
     keepDays: days.value,
@@ -101,9 +101,9 @@ export function evidencePolicy(env: NodeJS.ProcessEnv = process.env): EvidencePo
 
 /** 证据目录根：允许用环境变量改到别处（例如放到工程内便于随工程归档）。 */
 export function evidenceRoot(env: NodeJS.ProcessEnv = process.env): string {
-  const custom = env.DSH_STM32_EVIDENCE;
+  const custom = env.STM32_FORGE_EVIDENCE;
   if (typeof custom === "string" && custom.trim() !== "") return path.resolve(custom.trim());
-  return path.join(homedir(), ".dsh-stm32", "evidence");
+  return path.join(homedir(), ".stm32-forge", "evidence");
 }
 
 /** 会话键要能当目录名：只留安全字符，空的退回 unbound。 */

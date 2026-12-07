@@ -1,0 +1,10 @@
+{
+  "files": {
+    "src/engine/ioc-plan.ts": 1955,
+    "src/engine/msys2-install.ts": 2514,
+    "src/engine/serial.ts": 2114,
+    "src/engine/web-api.ts": 1577
+  },
+  "assetsMaxMB": 13,
+  "note": "目标 ≤1500 行；这张表只许变小。生成于 2026-12-06"
+}

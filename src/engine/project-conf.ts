@@ -19,10 +19,10 @@ export const CONF_FILE_NAME = "dsh-stm32.conf";
  * 工作区索引的规范位置（S128）。
  *
  * 索引与工程描述都是 `key=value`，放在同一个文件里就必然出现「这一行属于谁」的歧义；
- * 从 S128 起索引单独放 `<工作区>/.dsh-stm32/workspace.conf`，工程根的
+ * 从 S128 起索引单独放 `<工作区>/.stm32-forge/workspace.conf`，工程根的
  * `dsh-stm32.conf` 只写工程描述。旧位置仍可读，由 `planLayoutFix()` 迁移。
  */
-export const WORKSPACE_CONF_REL = ".dsh-stm32/workspace.conf";
+export const WORKSPACE_CONF_REL = ".stm32-forge/workspace.conf";
 
 /** 解析后的一对：单值键与可重复键。 */
 export interface ConfDocument {
@@ -136,7 +136,7 @@ export function registerWorkspaceProject(workspaceRoot: string, projectDir: stri
   ].join("\n");
   const body = index.exists ? readFileSync(index.confPath, "utf8").replace(/\s*$/u, "\n") : header + "\n";
   try {
-    mkdirSync(join(root, ".dsh-stm32"), { recursive: true });
+    mkdirSync(join(root, ".stm32-forge"), { recursive: true });
     writeFileSync(index.confPath, body + "project=" + relative + "\n", "utf8");
     return true;
   } catch {
@@ -257,7 +257,7 @@ export function scanWorkspaceProjects(workspaceRoot: string, maxDepth = 2): Work
   };
 
   /** 往下扫时跳过的目录：构建产物、工具链源码、插件自有数据。 */
-  const skip = new Set(["build", "drivers", "node_modules", ".dsh-stm32", "cmake", "gerber", "bom", "core"]);
+  const skip = new Set(["build", "drivers", "node_modules", ".stm32-forge", "cmake", "gerber", "bom", "core"]);
 
   // 工作区根自己就是工程时只列它一个：再往下扫必然扫到工程内部构件（S84 的教训）。
   if (isProjectDir(root)) return [{ name: basename(root), dir: root, exists: true }];

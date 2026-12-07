@@ -16,6 +16,7 @@ import { debugSessions } from "./engine/debug-session.js";
 import { stopRtt } from "./engine/rtt.js";
 import { cleanupSerialOnTurnEnd, closeSerial } from "./engine/serial.js";
 import { registerStm32Skill } from "./skill/stm32-workflow.js";
+import { adoptLegacyEnv } from "./engine/paths.js";
 import { registerAllTools } from "./tools/register-all.js";
 import { registerWebRoutes } from "./engine/web-routes.js";
 import { setSessionWorkspaceResolver } from "./engine/web-api.js";
@@ -69,6 +70,13 @@ export function callerIdOf(event: unknown, session: unknown): string {
 }
 
 export function apply(ctx: DshContext): void {
+  // v0.5：旧环境变量（DSH_STM32_*）与旧数据目录（~/.dsh-stm32）在这里一次性接上，
+  // 之后的代码只认新名字。失败不阻塞加载——迁移只是体验，不能变成启动门槛。
+  const adoption = adoptLegacyEnv();
+  if (adoption.adopted.length > 0) {
+    ctx.logger?.info?.(`stm32-forge: 识别到旧环境变量 ${String(adoption.adopted.length)} 个，已映射到 STM32_FORGE_*`);
+  }
+  if (adoption.home.note !== "") ctx.logger?.info?.(`stm32-forge: ${adoption.home.note}`);
   // 工具注册走一层代理：每次调用记 start / ok / fail，调试台的事件流由此而来。
   const toolsCtx = instrumentContext(ctx);
   // 被环形缓冲挤出的事件按批落进证据目录（每会话一个目录）。

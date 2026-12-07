@@ -1,17 +1,17 @@
 /**
  * 内置资源层：assets/ 随插件包发布，读 manifest + 逐文件 sha256 校验。
  *
- * 2026-11 之前资源放在独立仓库 dsh-stm32-assets，第一次用要联网下载到 ~/.dsh-stm32/assets/<version>/。
+ * 2026-11 之前资源放在独立仓库 dsh-stm32-assets，第一次用要联网下载到 ~/.stm32-forge/assets/<version>/。
  * 资产总共 12.5 MB，拆两个仓库的维护成本（发版要对齐、下载会失败、离线不可用）大于收益，于是整体并入插件：
  *   · 默认根 = 插件包内的 assets/（flat：manifest.json 与 device/、ioc/ 同层）；
- *   · DSH_STM32_ASSETS 仍可覆盖（测试夹具、以及老用户留着旧版本缓存时继续可读）；
+ *   · STM32_FORGE_ASSETS 仍可覆盖（测试夹具、以及老用户留着旧版本缓存时继续可读）；
  *   · 老布局 <root>/<version>/install.json 继续认，flat 优先。
  *
  * 关键约定：
  *   · 不再有网络下载器：ensureAssets 是纯本地检查，缺文件只可能是插件安装不完整；
  *   · sha256 仍逐文件校验（verify）：内置不等于可信，装坏/被杀软改过要能查出来；
  *   · 失败不抛：都变成 ok:false + 人话原因，工具卡片照常渲染；
- *   · prune 绝不删内置 flat 根，只清 DSH_STM32_ASSETS 下的历史版本目录。
+ *   · prune 绝不删内置 flat 根，只清 STM32_FORGE_ASSETS 下的历史版本目录。
  *
  * 零运行时依赖：只用 node:fs / node:path / node:crypto / node:url。
  */
@@ -46,7 +46,7 @@ export function normalizeProfile(value: string | undefined): AssetsProfile | nul
 
 export interface AssetsRootInfo {
   root: string;
-  /** 目录是从哪来的（插件内置 / DSH_STM32_ASSETS），卡片上要说明白。 */
+  /** 目录是从哪来的（插件内置 / STM32_FORGE_ASSETS），卡片上要说明白。 */
   origin: string;
 }
 
@@ -64,16 +64,16 @@ function expandHome(value: string, env: NodeJS.ProcessEnv): string {
   return value;
 }
 
-/** 资源根目录：DSH_STM32_ASSETS 覆盖，默认插件包内 assets/。 */
+/** 资源根目录：STM32_FORGE_ASSETS 覆盖，默认插件包内 assets/。 */
 export function assetsRootInfo(env: NodeJS.ProcessEnv = process.env): AssetsRootInfo {
-  const override = (env.DSH_STM32_ASSETS ?? "").trim();
+  const override = (env.STM32_FORGE_ASSETS ?? "").trim();
   if (override !== "") {
-    return { root: path.resolve(expandHome(override, env)), origin: "DSH_STM32_ASSETS（覆盖内置资源）" };
+    return { root: path.resolve(expandHome(override, env)), origin: "STM32_FORGE_ASSETS（覆盖内置资源）" };
   }
   return { root: bundledAssetsRoot(), origin: "插件内置（assets/）" };
 }
 
-/** 资源根（不含版本号）。测试里用 DSH_STM32_ASSETS 指到临时目录，绝不碰真实 assets/。 */
+/** 资源根（不含版本号）。测试里用 STM32_FORGE_ASSETS 指到临时目录，绝不碰真实 assets/。 */
 export function localAssetsRoot(env: NodeJS.ProcessEnv = process.env): string {
   return assetsRootInfo(env).root;
 }
@@ -330,7 +330,7 @@ export interface InstalledVersion {
   totalBytes: number;
   /** 最新一版（list 里标成「当前」）。 */
   current: boolean;
-  /** true = 插件内置 flat 根（assets/manifest.json），false = DSH_STM32_ASSETS 下的历史版本目录。 */
+  /** true = 插件内置 flat 根（assets/manifest.json），false = STM32_FORGE_ASSETS 下的历史版本目录。 */
   bundled: boolean;
 }
 
@@ -382,7 +382,7 @@ function readFlatManifest(dir: string): FlatState {
 
 /**
  * 扫描本地有哪些资源版本（有新到旧）。flat 内置根排第一（current=true），
- * 然后是 DSH_STM32_ASSETS 下带 install.json 的历史版本目录（半成品不算）。
+ * 然后是 STM32_FORGE_ASSETS 下带 install.json 的历史版本目录（半成品不算）。
  */
 export function listInstalledVersions(env: NodeJS.ProcessEnv = process.env, root?: string): InstalledVersion[] {
   const base = root !== undefined && root !== "" ? root : localAssetsRoot(env);
@@ -740,7 +740,7 @@ export interface PruneResult {
 }
 
 /**
- * 只清 DSH_STM32_ASSETS 下 .tmp-* 与超出 keep 的历史版本目录；内置 flat 根永不删。
+ * 只清 STM32_FORGE_ASSETS 下 .tmp-* 与超出 keep 的历史版本目录；内置 flat 根永不删。
  * 版本按版本号排序，不按目录名，避免 "2026.9.1" 排到 "2026.10.30" 后面。
  */
 export function pruneOldVersions(env: NodeJS.ProcessEnv = process.env, keep = 2, root?: string): PruneResult {
@@ -791,7 +791,7 @@ export function pruneOldVersions(env: NodeJS.ProcessEnv = process.env, keep = 2,
   }
   const message =
     versions.length === 0
-      ? "DSH_STM32_ASSETS 下没有历史版本，没什么可清理的（内置资源不受影响）。"
+      ? "STM32_FORGE_ASSETS 下没有历史版本，没什么可清理的（内置资源不受影响）。"
       : removed.length === 0
         ? "保留 " + kept.join("、") + "（不超过 " + String(keepCount) + " 个版本），没有旧版本要删。"
         : "删掉 " + String(removed.length) + " 个旧版本（" + removed.join("、") + "），回收 " + String(reclaimedBytes) + " 字节；保留 " + kept.join("、") + "。";

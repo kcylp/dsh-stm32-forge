@@ -9,7 +9,7 @@
  *     否则那个 COM 口就永远是「被占用」，用户只能重启机器；
  *   - 通信只走文件：不用 socket、不用额外端口，出问题能直接 cat 目录里的东西复现。
  *
- * 文件布局（%USERPROFILE%/.dsh-stm32/serial/<sessionId>/，DSH_STM32_SERIAL_HOME 可改根）：
+ * 文件布局（%USERPROFILE%/.stm32-forge/serial/<sessionId>/，STM32_FORGE_SERIAL_HOME 可改根）：
  *   session.json  open 前写好的打开参数（桥只读一次）
  *   status.json   opening / open / closed / error + 计数器 + 错误分类
  *   rx.ndjson     收到的行 {t,d[,p]}；p=true 表示「没有换行的残行」（提示符这类）
@@ -28,11 +28,11 @@
  * 这样「同一个 COM 口被两个逻辑会话抢」这种最难查的问题在源头就不存在。
  *
  * 环境变量（都是为了可测与隔离）：
- *   DSH_STM32_SERIAL_BRIDGE    覆盖 bridge 脚本路径；指向 .js/.mjs/.cjs 时改用 node 跑（假桥，单测用）
- *   DSH_STM32_SERIAL_POWERSHELL 覆盖 powershell 可执行文件（默认 powershell.exe，退回 pwsh.exe）
- *   DSH_STM32_SERIAL_HOME      覆盖 IPC 根目录（默认 %USERPROFILE%/.dsh-stm32/serial）
- *   DSH_STM32_SERIAL_PORTS     直接给出端口清单 JSON（跳过 WMI 查询，单测用）
- *   DSH_STM32_SERIAL_CONFIG    serial.json 路径（见 data/serial-config.ts）
+ *   STM32_FORGE_SERIAL_BRIDGE    覆盖 bridge 脚本路径；指向 .js/.mjs/.cjs 时改用 node 跑（假桥，单测用）
+ *   STM32_FORGE_SERIAL_POWERSHELL 覆盖 powershell 可执行文件（默认 powershell.exe，退回 pwsh.exe）
+ *   STM32_FORGE_SERIAL_HOME      覆盖 IPC 根目录（默认 %USERPROFILE%/.stm32-forge/serial）
+ *   STM32_FORGE_SERIAL_PORTS     直接给出端口清单 JSON（跳过 WMI 查询，单测用）
+ *   STM32_FORGE_SERIAL_CONFIG    serial.json 路径（见 data/serial-config.ts）
  */
 
 import { spawn } from "node:child_process";
@@ -195,17 +195,17 @@ const HINT_BY_KIND: Record<SerialErrorKind, string> = {
   "unsupported-platform":
     "串口 P1 只支持 Windows（靠 PowerShell 的 System.IO.Ports 常驻进程）。在 mac/Linux 上先用其他串口工具，或等后续版本。",
   "powershell-missing":
-    "找不到可用的 PowerShell：Windows 自带 powershell.exe（5.1），若被精简/改路径，就用 DSH_STM32_SERIAL_POWERSHELL 指向 pwsh.exe 或 powershell.exe。",
+    "找不到可用的 PowerShell：Windows 自带 powershell.exe（5.1），若被精简/改路径，就用 STM32_FORGE_SERIAL_POWERSHELL 指向 pwsh.exe 或 powershell.exe。",
   "port-not-found":
     "这个 COM 号当前不存在：换根 USB 数据线、确认板子供电，再 stm32_serial action=list 看现有端口（插拔后 Windows 常把 COM5 变成 COM7）。",
   "port-busy":
     "端口被其他程序占用：关闭串口助手 / 另一个 stm32_serial 会话 / 驱动自带的监视工具，再试一次。",
   "access-denied":
-    "文件或目录权限不足：检查 %USERPROFILE%\\.dsh-stm32\\serial 是否可写，或把 DSH_STM32_SERIAL_HOME 指到可写目录。",
+    "文件或目录权限不足：检查 %USERPROFILE%\\.stm32-forge\\serial 是否可写，或把 STM32_FORGE_SERIAL_HOME 指到可写目录。",
   "settings-invalid":
     "参数不合法：波特率 50…4000000、数据位 5…8、停止位 1/1.5/2、校验 none/odd/even/mark/space、流控 none/xonxoff/rtscts、timeoutMs ≤30000；端口名形如 COM3。",
   "bridge-start-timeout":
-    "桥进程 5 s 内没有把 status.state 变成 open：看 evidence 里的 bridge.log 末尾，常见是 PowerShell 启动慢、脚本被安全软件拦下，或端口打不开。重试一次；反复失败就用 DSH_STM32_SERIAL_BRIDGE 换一份脚本路径确认不是安装问题。",
+    "桥进程 5 s 内没有把 status.state 变成 open：看 evidence 里的 bridge.log 末尾，常见是 PowerShell 启动慢、脚本被安全软件拦下，或端口打不开。重试一次；反复失败就用 STM32_FORGE_SERIAL_BRIDGE 换一份脚本路径确认不是安装问题。",
   "bridge-crashed":
     "桥进程已经退出（pid 不在了）：会话随之失效，重新 open 即可；反复失败时查看 evidence 里 bridge.log 的异常栈。",
   disconnected:
@@ -299,11 +299,11 @@ function toPosix(value: string): string {
   return value.replace(/\\/gu, "/").replace(/\/+$/u, "");
 }
 
-/** IPC 根目录：%USERPROFILE%/.dsh-stm32/serial（DSH_STM32_SERIAL_HOME 可整体改指）。 */
+/** IPC 根目录：%USERPROFILE%/.stm32-forge/serial（STM32_FORGE_SERIAL_HOME 可整体改指）。 */
 export function serialSessionsRoot(env: Env = process.env): string {
-  const override = envValue(env, "DSH_STM32_SERIAL_HOME");
+  const override = envValue(env, "STM32_FORGE_SERIAL_HOME");
   if (override !== "") return toPosix(isAbsolute(override) ? override : homeDir(env) + "/" + override);
-  return toPosix(homeDir(env)) + "/.dsh-stm32/serial";
+  return toPosix(homeDir(env)) + "/.stm32-forge/serial";
 }
 
 /** 某个会话的 IPC 目录。 */
@@ -316,9 +316,9 @@ export function defaultBridgeScriptPath(): string {
   return fileURLToPath(new URL(BRIDGE_REL_PATH, import.meta.url));
 }
 
-/** 实际用的桥脚本：DSH_STM32_SERIAL_BRIDGE 覆盖（单测用假桥）。 */
+/** 实际用的桥脚本：STM32_FORGE_SERIAL_BRIDGE 覆盖（单测用假桥）。 */
 export function serialBridgeScriptPath(env: Env = process.env): string {
-  const override = envValue(env, "DSH_STM32_SERIAL_BRIDGE");
+  const override = envValue(env, "STM32_FORGE_SERIAL_BRIDGE");
   if (override === "") return defaultBridgeScriptPath();
   return isAbsolute(override) ? override : toPosix(homeDir(env) + "/" + override);
 }
@@ -404,11 +404,11 @@ interface PowerShellResolution {
 /**
  * 找到一台 Windows 上真能用的 PowerShell。
  *
- * 顺序：DSH_STM32_SERIAL_POWERSHELL → powershell.exe（5.1，Windows 必有）→ pwsh.exe（7）。
+ * 顺序：STM32_FORGE_SERIAL_POWERSHELL → powershell.exe（5.1，Windows 必有）→ pwsh.exe（7）。
  * 探一次缓存住：这条命令约 200–600 ms，每个操作都探一次会让 list/open 都变慢。
  */
 export async function resolvePowerShell(env: Env = process.env): Promise<PowerShellResolution> {
-  const override = envValue(env, "DSH_STM32_SERIAL_POWERSHELL");
+  const override = envValue(env, "STM32_FORGE_SERIAL_POWERSHELL");
   const candidates = override !== "" ? [override] : ["powershell.exe", "pwsh.exe"];
   const key = candidates.join("|");
   if (powershellCache !== null && powershellCache.key === key) {
@@ -427,7 +427,7 @@ export async function resolvePowerShell(env: Env = process.env): Promise<PowerSh
   return { ok: false, exe: candidates[0] ?? "powershell.exe", version: "", errors };
 }
 
-/** 单测用：清掉 powershell 探测缓存（同一个进程里换 DSH_STM32_SERIAL_POWERSHELL 时）。 */
+/** 单测用：清掉 powershell 探测缓存（同一个进程里换 STM32_FORGE_SERIAL_POWERSHELL 时）。 */
 export function resetSerialCaches(): void {
   powershellCache = null;
   portCache = null;
@@ -481,7 +481,7 @@ export async function serialSupport(env: Env = process.env): Promise<SerialSuppo
       errors: ["桥脚本不存在：" + scriptPath],
       serialError: makeSerialError("bridge-crashed", {
         cause: "插件安装不完整：缺少 " + scriptPath,
-        hint: "重装插件（templates/serial/bridge.ps1 随包发布）；若只是临时换了路径，用 DSH_STM32_SERIAL_BRIDGE 指回去。",
+        hint: "重装插件（templates/serial/bridge.ps1 随包发布）；若只是临时换了路径，用 STM32_FORGE_SERIAL_BRIDGE 指回去。",
       }),
       message: "桥脚本缺失，串口不可用",
     };
@@ -616,7 +616,7 @@ function factsFromRow(row: RawPortRow, names: readonly string[]): SerialPortFact
 
 /** 从环境变量读端口清单（单测 / 无 WMI 的机器）。格式：[{port,description,vid,pid,serialNumber,location}] */
 function portsFromEnv(env: Env): PortEnumeration | null {
-  const raw = envValue(env, "DSH_STM32_SERIAL_PORTS");
+  const raw = envValue(env, "STM32_FORGE_SERIAL_PORTS");
   if (raw === "") return null;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -637,9 +637,9 @@ function portsFromEnv(env: Env): PortEnumeration | null {
         pnpId: asText(record["pnpId"]),
       });
     }
-    return { ok: true, names: ports.map((port) => port.port), ports, error: "", source: "环境变量 DSH_STM32_SERIAL_PORTS" };
+    return { ok: true, names: ports.map((port) => port.port), ports, error: "", source: "环境变量 STM32_FORGE_SERIAL_PORTS" };
   } catch (error) {
-    return { ok: false, names: [], ports: [], error: "DSH_STM32_SERIAL_PORTS 不是合法 JSON：" + describeError(error), source: "环境变量 DSH_STM32_SERIAL_PORTS" };
+    return { ok: false, names: [], ports: [], error: "STM32_FORGE_SERIAL_PORTS 不是合法 JSON：" + describeError(error), source: "环境变量 STM32_FORGE_SERIAL_PORTS" };
   }
 }
 
@@ -650,7 +650,7 @@ function portsFromEnv(env: Env): PortEnumeration | null {
 async function enumeratePorts(env: Env = process.env): Promise<PortEnumeration> {
   const fromEnv = portsFromEnv(env);
   if (fromEnv !== null) return fromEnv;
-  const key = serialBridgeScriptPath(env) + "|" + envValue(env, "DSH_STM32_SERIAL_POWERSHELL");
+  const key = serialBridgeScriptPath(env) + "|" + envValue(env, "STM32_FORGE_SERIAL_POWERSHELL");
   if (portCache !== null && portCache.key === key && Date.now() - portCache.at < PORT_CACHE_MS) return portCache.value;
 
   const shell = await resolvePowerShell(env);
@@ -1226,7 +1226,7 @@ async function openSerialLocked(request: OpenSerialRequest): Promise<OpenSerialR
     child = spawn(support.exe, support.exeArgs, {
       stdio: "ignore",
       windowsHide: true,
-      env: { ...process.env, ...env, DSH_STM32_SERIAL_IPC: ipcDir } as NodeJS.ProcessEnv,
+      env: { ...process.env, ...env, STM32_FORGE_SERIAL_IPC: ipcDir } as NodeJS.ProcessEnv,
     });
   } catch (error) {
     cleanupDir(ipcDir);
@@ -1298,7 +1298,7 @@ async function openSerialLocked(request: OpenSerialRequest): Promise<OpenSerialR
           support.bridgeScript +
           " 存在；再手动执行 powershell -NoProfile -ExecutionPolicy Bypass -File \"" +
           support.bridgeScript +
-          "\" 看报错（DSH_STM32_SERIAL_BRIDGE 可临时换脚本路径）。",
+          "\" 看报错（STM32_FORGE_SERIAL_BRIDGE 可临时换脚本路径）。",
         evidence: evidence.length > 0 ? evidence : ["bridge.log 没有生成"],
       });
     } else if (pid !== 0 && !pidAlive(pid)) {

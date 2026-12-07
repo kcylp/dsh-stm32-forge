@@ -48,10 +48,10 @@ export interface FactsSummary {
   rmPath: string;
 }
 
-/** facts 缓存根（可用 DSH_STM32_FACTS 覆盖）。 */
+/** facts 缓存根（可用 STM32_FORGE_FACTS 覆盖）。 */
 export function factsRoot(env: NodeJS.ProcessEnv = process.env): string {
-  const custom = env.DSH_STM32_FACTS;
-  return custom !== undefined && custom !== "" ? custom : join(homedir(), ".dsh-stm32", "facts");
+  const custom = env.STM32_FORGE_FACTS;
+  return custom !== undefined && custom !== "" ? custom : join(homedir(), ".stm32-forge", "facts");
 }
 
 /** STM32C031F6P6 → { family: "c0", line: "STM32C031" }。 */

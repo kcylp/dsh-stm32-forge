@@ -364,7 +364,7 @@ test("coreHeaders 按上游真实文件走：H7 要 cachel1_armv7.h，F7 没有�
 test("firmwareInstallPlan：只读——不建目录、不联网，五步全 pending", async () => {
   const root = cubeMxRoot("plan");
   try {
-    const result = firmwareInstallPlan({ family: "F1", cubeMxRoots: [root], env: { DSH_STM32_CACHE: join(root, "cache") } });
+    const result = firmwareInstallPlan({ family: "F1", cubeMxRoots: [root], env: { STM32_FORGE_CACHE: join(root, "cache") } });
     assert.equal(result.ok, true, result.message);
     assert.equal(result.mode, "plan");
     assert.equal(result.targetKind, "cubeMx");
@@ -410,7 +410,7 @@ test("installFirmware：假 fetch 装出一个自检全过的包（只留要的�
       targetDir: target,
       cubeMxRoots: [root],
       mode: "install",
-      env: { DSH_STM32_CACHE: join(root, "cache") },
+      env: { STM32_FORGE_CACHE: join(root, "cache") },
       fetchImpl: firmwareFetch(),
       onProgress: (line) => progress.push(line),
     });
@@ -677,7 +677,7 @@ test("locateFirmwarePackage：包名精确匹配优先；同版本优先官方�
 test("firmwareInstallPlan：默认落 dsh-firmware，target=cache 才落用户缓存，显式目录优先", () => {
   const root = cubeMxRoot("target");
   try {
-    const env = { DSH_STM32_CACHE: join(root, "cache") };
+    const env = { STM32_FORGE_CACHE: join(root, "cache") };
     const auto = firmwareInstallPlan({ family: "F1", version: "1.8.8", cubeMxRoots: [root], env });
     assert.equal(auto.targetKind, "cubeMx");
     assert.match(auto.targetDir, /dsh-firmware/u);
@@ -749,7 +749,7 @@ test("orderCubeMxRoots：本机真存在的排前面（别让不存在的默认�
 test("firmwareInstallPlan：候选根里排在前面的不存在时，落点要选本机真有的那份 CubeMX", () => {
   const root = cubeMxRoot("pickexisting");
   try {
-    const env = { DSH_STM32_CACHE: join(root, "cache") };
+    const env = { STM32_FORGE_CACHE: join(root, "cache") };
     const ghost = join(root, "no-such-cubemx");
     const plan = firmwareInstallPlan({ family: "F1", version: "1.8.8", cubeMxRoots: [ghost, root], env });
     assert.equal(plan.targetKind, "cubeMx");
@@ -767,7 +767,7 @@ test("firmwareInstallPlan：根不存在、祖先又是受保护的系统目录�
     // 拿一个真实存在的临时目录冒充 Program Files：根 <它>/STMicroelectronics/STM32CubeMX 不存在，
     // 祖先正是"受保护目录"，plan 模式下必须判不可写，而不是一路 accessSync 报 ok。
     process.env["ProgramFiles"] = root;
-    const env = { DSH_STM32_CACHE: join(root, "cache") };
+    const env = { STM32_FORGE_CACHE: join(root, "cache") };
     // 根自身存在、也像 CubeMX（有 STM32CubeMX.exe），这样才能验证"祖先受保护"这条判据本身。
     const ghostRoot = join(root, "STMicroelectronics", "STM32CubeMX");
     mkdirSync(ghostRoot, { recursive: true });
@@ -820,7 +820,7 @@ test("locateFirmwarePackage：装到下载缓存里的包，靠 extraDirs 也要
 
 test("installFirmware：cache 落点会记进 installed.json，generate 再靠记录找回来（B10）", async () => {
   const root = tempDir("install-record");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   try {
     const result = await installFirmware({
       family: "F1",
@@ -848,7 +848,7 @@ test("installFirmware：cache 落点会记进 installed.json，generate 再靠�
 test("firmwareInstallPlan：候选根里没有 STM32CubeMX.exe 时不当它是 CubeMX（B12）", () => {
   const root = tempDir("fake-root");
   try {
-    const env = { DSH_STM32_CACHE: join(root, "cache") };
+    const env = { STM32_FORGE_CACHE: join(root, "cache") };
     const fake = join(root, "empty-cubemx");
     mkdirSync(fake, { recursive: true });
     const plan = firmwareInstallPlan({ family: "F1", version: "1.8.8", cubeMxRoots: [fake], env });
@@ -871,7 +871,7 @@ test("installFirmware：install 模式下祖先受保护时不建目录、不报
       version: "1.8.8",
       cubeMxRoots: [ghostRoot],
       mode: "install",
-      env: { DSH_STM32_CACHE: join(root, "cache") },
+      env: { STM32_FORGE_CACHE: join(root, "cache") },
       fetchImpl: firmwareFetch(),
     });
     assert.notEqual(result.targetKind, "cubeMx");
@@ -917,7 +917,7 @@ test("installFirmware：暂存目录每次唯一，结束时不留残渣，老�
       targetDir: target,
       cubeMxRoots: [root],
       mode: "install",
-      env: { DSH_STM32_CACHE: join(root, "cache") },
+      env: { STM32_FORGE_CACHE: join(root, "cache") },
       fetchImpl: firmwareFetch(),
     });
     assert.equal(result.ok, true, result.message);
@@ -982,7 +982,7 @@ test("officialFirmwareUrl：db 的 FwLibrary 与 packageBase 都按官网命名�
   assert.equal(officialFirmwareUrl("STM32Cube_FW_F1", "1.8.7"), "https://sw-center.st.com/packs/resource/firmware/stm32cube_fw_f1_v187.zip");
   assert.equal(officialFirmwareUrl("STM32Cube_FW_H7RS", "1.4.0"), "https://sw-center.st.com/packs/resource/firmware/stm32cube_fw_h7rs_v140.zip");
   assert.equal(officialFirmwareUrl("STM32Cube_FW_WL3", "1.2.0"), "https://sw-center.st.com/packs/resource/firmware/stm32cube_fw_wl3_v120.zip");
-  const env = { DSH_STM32_FIRMWARE_BASE: "http://127.0.0.1:9/packs" };
+  const env = { STM32_FORGE_FIRMWARE_BASE: "http://127.0.0.1:9/packs" };
   assert.equal(officialFirmwareUrl("STM32Cube_FW_F1", "1.8.7", env), "http://127.0.0.1:9/packs/stm32cube_fw_f1_v187.zip");
 });
 
@@ -1079,7 +1079,7 @@ test("installFirmware：source=official 但没进程服务时明确拒绝，不�
     cubeMxRoots: [root],
     mode: "install",
     source: "official",
-    env: { ...process.env, DSH_STM32_ASSETS: join(root, "assets") },
+    env: { ...process.env, STM32_FORGE_ASSETS: join(root, "assets") },
     fetchImpl: neverFetch,
   });
   assert.equal(result.ok, false);
@@ -1327,7 +1327,7 @@ test("installFirmware 官网直取成功：下载→CRC→swmgr→自检五步 d
   const zip = storedZip([["package.xml", "<Package/>"]]);
   const fetchImpl = async () =>
     new Response(zip, { status: 200, headers: { "content-length": String(zip.length) } });
-  const env = { DSH_STM32_CACHE: cache };
+  const env = { STM32_FORGE_CACHE: cache };
   const result = await installFirmware({
     family: "F1",
     version: spec.defaultVersion,

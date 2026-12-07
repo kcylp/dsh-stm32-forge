@@ -115,10 +115,10 @@ try {
   };
   const projectDir = join(work, "proj");
   const cacheDir = join(work, "cache");
-  // 设备事实必须来自**解包后的**内置 assets/：显式清掉 DSH_STM32_ASSETS，让 lib/engine/assets.js
+  // 设备事实必须来自**解包后的**内置 assets/：显式清掉 STM32_FORGE_ASSETS，让 lib/engine/assets.js
   // 的 ../../assets 解析到包根。这一步同时验证 assets/ 真的进了 tarball（而不是只在本机仓库里）。
-  delete process.env.DSH_STM32_ASSETS;
-  const env = { DSH_STM32_CACHE: cacheDir, DSH_STM32_ASSETS: "" };
+  delete process.env.STM32_FORGE_ASSETS;
+  const env = { STM32_FORGE_CACHE: cacheDir, STM32_FORGE_ASSETS: "" };
   const report = await mod.createRegisterProject({
     targetDir: projectDir,
     projectName: "smoke",

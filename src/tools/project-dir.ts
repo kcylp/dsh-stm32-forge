@@ -82,7 +82,7 @@ export async function resolveProjectDir(
 }
 
 /**
- * 程序目录（S95/S96）：工程根按约定可能只放 `program/`、`hardware/` 与 `.dsh-stm32/`，
+ * 程序目录（S95/S96）：工程根按约定可能只放 `program/`、`hardware/` 与 `.stm32-forge/`，
  * 固件相关的工具（构建、烧录、生成、`.ioc`、调试）要作用在程序目录上，而不是工程根。
  *
  * 解析不出程序目录时退回工程根，保持老工程的行为不变。

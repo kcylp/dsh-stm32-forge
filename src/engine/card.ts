@@ -105,7 +105,7 @@ const CAPABILITY_RULES: { id: string; title: string; peripheral: RegExp; hal: Re
   { id: "wdg", title: "看门狗", peripheral: /^(IWDG|WWDG)$/u, hal: /HAL_(?:IWDG|WWDG)_[A-Za-z]+/u },
 ];
 
-const SKIP_DIRS = /^(\.git|node_modules|build|Build|Objects|Listings|Drivers|Middlewares|\.dsh-stm32|cmake|docs)$/u;
+const SKIP_DIRS = /^(\.git|node_modules|build|Build|Objects|Listings|Drivers|Middlewares|\.stm32-forge|cmake|docs)$/u;
 
 function listSources(projectDir: string, limit = 400): string[] {
   const out: string[] = [];

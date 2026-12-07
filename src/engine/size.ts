@@ -5,7 +5,7 @@
  * ——工程卡（芯片容量、当前占用）、符号表（谁最占）、诊断（容量溢出）。所以这里只提供
  * 「记录 + 读回 + 算差」三个纯函数，由工程卡与构建流程调用。
  *
- * 存放位置：`<工程>/.dsh-stm32/size.json`（与 .ioc 基线、证据目录同级，已被 .gitignore 覆盖）。
+ * 存放位置：`<工程>/.stm32-forge/size.json`（与 .ioc 基线、证据目录同级，已被 .gitignore 覆盖）。
  * 只留最近一次：历史体积属于 CI 的活，插件里留一份"上一次"就够回答"刚改的这行代码贵不贵"。
  */
 
@@ -34,7 +34,7 @@ export interface SizeDelta {
   summary: string;
 }
 
-export const SIZE_RELATIVE_PATH = join(".dsh-stm32", "size.json");
+export const SIZE_RELATIVE_PATH = join(".stm32-forge", "size.json");
 
 export function sizePath(projectDir: string): string {
   return join(projectDir, SIZE_RELATIVE_PATH);
@@ -87,7 +87,7 @@ export function recordSize(
     artifactBytes: Math.max(0, Math.round(next.artifactBytes ?? 0)),
   };
   try {
-    mkdirSync(join(projectDir, ".dsh-stm32"), { recursive: true });
+    mkdirSync(join(projectDir, ".stm32-forge"), { recursive: true });
     writeFileSync(sizePath(projectDir), `${JSON.stringify(current, null, 2)}\n`, "utf8");
   } catch {
     /* 写不了快照不影响构建结果：差值为"没有基线"即可。 */

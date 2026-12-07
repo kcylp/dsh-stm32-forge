@@ -61,7 +61,7 @@ test("逐键比较：新增、删除、改动各归各表并按 key 排序", () 
 });
 
 test("没有基线时只给提示；记下基线后能比出改动", () => {
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) };
   const dir = projectWithIoc("Mcu.CPN=STM32F103C8T6\nRCC.SYSCLKSource=RCC_SYSCLKSOURCE_HSI\n");
 
   const empty = readIocDiff(dir, env);
@@ -85,12 +85,12 @@ test("没有基线时只给提示；记下基线后能比出改动", () => {
   assert.equal(changed.report.changed[0].key, "RCC.SYSCLKSource");
   assert.ok(changed.report.savedAt.length > 0);
 
-  rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   rmSync(dir, { recursive: true, force: true });
 });
 
 test("空目录与空参数给出可读错误，不抛", () => {
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-bad-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-bad-")) };
   const empty = mkdtempSync(join(tmpdir(), "dsh-ioc-none-"));
   assert.equal(readIocDiff("   ", env).ok, false);
   assert.equal(saveIocSnapshot("  ", env).ok, false);
@@ -98,12 +98,12 @@ test("空目录与空参数给出可读错误，不抛", () => {
   assert.equal(missing.ok, false);
   assert.ok(missing.error.includes(".ioc"));
   assert.equal(saveIocSnapshot(empty, env).ok, false);
-  rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   rmSync(empty, { recursive: true, force: true });
 });
 
 test("恢复某个键：写回基线值并先备份，其它行不动", () => {
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-restore-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-restore-")) };
   const dir = projectWithIoc("#注释\nMcu.CPN=STM32F103C8T6\nRCC.SYSCLKSource=RCC_SYSCLKSOURCE_HSI\n");
   assert.equal(saveIocSnapshot(dir, env).ok, true);
   writeFileSync(join(dir, "demo.ioc"), "#注释\nMcu.CPN=STM32F103C8T6\nRCC.SYSCLKSource=RCC_SYSCLKSOURCE_PLLCLK\n", "utf8");
@@ -126,12 +126,12 @@ test("恢复某个键：写回基线值并先备份，其它行不动", () => {
   assert.equal(again.ok, true);
   assert.equal(again.report.counts.total, 0);
 
-  rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   rmSync(dir, { recursive: true, force: true });
 });
 
 test("恢复某个键：基线里没有、非法键名、没有基线都被拒", () => {
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-reject-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-reject-")) };
   const dir = projectWithIoc("Mcu.CPN=STM32F103C8T6\n");
   const noBaseline = restoreIocKey(dir, "Mcu.CPN", env);
   assert.equal(noBaseline.ok, false);
@@ -145,12 +145,12 @@ test("恢复某个键：基线里没有、非法键名、没有基线都被拒",
   assert.ok(bad.error.includes("key"));
   const empty = restoreIocKey("   ", "Mcu.CPN", env);
   assert.equal(empty.ok, false);
-  rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   rmSync(dir, { recursive: true, force: true });
 });
 
 test("恢复某个键：当前文件里被删掉的键追加回末尾", () => {
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-append-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-append-")) };
   const dir = projectWithIoc("Mcu.CPN=STM32F103C8T6\nRCC.SYSCLKSource=RCC_SYSCLKSOURCE_HSI\n");
   assert.equal(saveIocSnapshot(dir, env).ok, true);
   writeFileSync(join(dir, "demo.ioc"), "Mcu.CPN=STM32F103C8T6\n", "utf8");
@@ -160,7 +160,7 @@ test("恢复某个键：当前文件里被删掉的键追加回末尾", () => {
   const text = readFileSync(join(dir, "demo.ioc"), "utf8");
   assert.ok(text.includes("RCC.SYSCLKSource=RCC_SYSCLKSOURCE_HSI"));
   assert.equal(text.endsWith("\n"), false);
-  rmSync(env.DSH_STM32_SNAPSHOTS, { recursive: true, force: true });
+  rmSync(env.STM32_FORGE_SNAPSHOTS, { recursive: true, force: true });
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -180,7 +180,7 @@ test("readIocKeysForPin：带功能后缀的引脚取第一段，只读不改文
 
 test("restoreAllIocKeys：一次写回改动与删除，整批只备份一次，新增不动", () => {
   const dir = projectWithIoc(["Mcu.CPN=STM32F103C8T6", "Mcu.IP0=NVIC", "PA0.Signal=GPIO_Output"].join("\n"));
-  const env = { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) };
+  const env = { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) };
   assert.equal(saveIocSnapshot(dir, env).ok, true);
   writeFileSync(join(dir, "demo.ioc"), ["Mcu.CPN=STM32F103C8T6", "PA0.Signal=GPIO_Input", "PB1.Signal=GPIO_Output"].join("\n"), "utf8");
 
@@ -196,7 +196,7 @@ test("restoreAllIocKeys：一次写回改动与删除，整批只备份一次，
   assert.equal(readIocDiff(dir, env).report.counts.changed, 0);
 
   // 没有基线、没有差异两种情况都要能被调用方区分。
-  const noBaseline = restoreAllIocKeys(projectWithIoc("Mcu.CPN=STM32F103C8T6"), { DSH_STM32_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) });
+  const noBaseline = restoreAllIocKeys(projectWithIoc("Mcu.CPN=STM32F103C8T6"), { STM32_FORGE_SNAPSHOTS: mkdtempSync(join(tmpdir(), "dsh-ioc-snap-")) });
   assert.equal(noBaseline.ok, false);
   assert.ok(noBaseline.error.includes("基线"));
   const clean = restoreAllIocKeys(dir, env);

@@ -68,7 +68,7 @@ export function registerDatasheetTools(ctx: DshContext): void {
   ctx.tools.register({
     name: DS_FETCH_TOOL,
     description:
-      "补齐器件的数据手册到本地缓存（~/.dsh-stm32/datasheets）：按立创编号（C25137）、按本工程用到的立创器件（all），或手工导入一份 PDF（file）。命中缓存时不联网；抓取失败会记 24 小时负缓存。",
+      "补齐器件的数据手册到本地缓存（~/.stm32-forge/datasheets）：按立创编号（C25137）、按本工程用到的立创器件（all），或手工导入一份 PDF（file）。命中缓存时不联网；抓取失败会记 24 小时负缓存。",
     parameters: {
       type: "object",
       additionalProperties: false,
@@ -126,7 +126,7 @@ export function registerDatasheetTools(ctx: DshContext): void {
     ) => {
       const env = process.env;
       const cacheDir = cacheDirOf(env);
-      const offline = (env["DSH_STM32_OFFLINE"] ?? "").trim() === "1";
+      const offline = (env["STM32_FORGE_OFFLINE"] ?? "").trim() === "1";
       const notes: string[] = [];
       const fetched: DatasheetEntry[] = [];
       const failed: { code: string; error: string }[] = [];
@@ -463,9 +463,9 @@ export function registerDatasheetTools(ctx: DshContext): void {
     ) => {
       const env = process.env;
       const query = typeof args?.query === "string" ? args.query : "";
-      const offline = (env["DSH_STM32_OFFLINE"] ?? "").trim() === "1";
+      const offline = (env["STM32_FORGE_OFFLINE"] ?? "").trim() === "1";
       if (offline) {
-        return { ok: false, error: "离线模式（DSH_STM32_OFFLINE=1）下不能搜索：这是联网查询", query, total: 0, cached: false, hits: [], notes: [] };
+        return { ok: false, error: "离线模式（STM32_FORGE_OFFLINE=1）下不能搜索：这是联网查询", query, total: 0, cached: false, hits: [], notes: [] };
       }
       const result = await searchParts(query, {
         ...(typeof args?.limit === "number" ? { limit: args.limit } : {}),

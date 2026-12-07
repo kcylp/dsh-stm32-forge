@@ -122,7 +122,7 @@ export type InterruptPriorityResult =
  * 改一路中断的抢占 / 子优先级（S43）。
  *
  * 只改 `NVIC.<name>_IRQn` 那一条的第二、三段，其余段与文件其余字节原样保留；
- * 写之前备份到 `<工程>/.dsh-stm32/backups`。不跑 CubeMX，不改生成代码。
+ * 写之前备份到 `<工程>/.stm32-forge/backups`。不跑 CubeMX，不改生成代码。
  */
 /** 批量改优先级：一次备份、一次写盘，逐路返回结果或错误（S74）。 */
 export interface InterruptBatchEntry {

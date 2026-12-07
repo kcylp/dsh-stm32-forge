@@ -31,10 +31,10 @@ import {
   resetGateCache,
 } from "../lib/engine/toolchain-gate.js";
 
-// run-units.mjs 统一给子进程设了 DSH_STM32_NO_CONFIG=1（免得开发机上真实存在的
-// ~/.dsh-stm32/config.json 影响别的套件）；这个套件本身就是测配置层的，所以先清掉它，
+// run-units.mjs 统一给子进程设了 STM32_FORGE_NO_CONFIG=1（免得开发机上真实存在的
+// ~/.stm32-forge/config.json 影响别的套件）；这个套件本身就是测配置层的，所以先清掉它，
 // 需要"关掉配置"的那条断言再自己显式设置。
-delete process.env.DSH_STM32_NO_CONFIG;
+delete process.env.STM32_FORGE_NO_CONFIG;
 
 /** 每个用例一个临时目录，跑完删掉；配置路径一律指到它里面。 */
 function tempDir(tag) {
@@ -69,7 +69,7 @@ test("配置写入→读回：路径归正、去重、updatedAt 有值、不留 
   const dir = tempDir("cfg-roundtrip");
   const path = join(dir, "nested", "config.json");
   try {
-    await withEnv({ DSH_STM32_CONFIG: path }, () => {
+    await withEnv({ STM32_FORGE_CONFIG: path }, () => {
       const written = writeToolchainConfig(
         {
           version: TOOLCHAIN_CONFIG_VERSION,
@@ -105,7 +105,7 @@ test("坏 JSON 不抛异常：config=null，errors 说清是 JSON 的问题", as
   const path = join(dir, "config.json");
   try {
     writeFileSync(path, "{ this is not json", "utf8");
-    await withEnv({ DSH_STM32_CONFIG: path }, () => {
+    await withEnv({ STM32_FORGE_CONFIG: path }, () => {
       const read = readToolchainConfig(process.env);
       assert.equal(read.exists, true);
       assert.equal(read.config, null);
@@ -147,17 +147,17 @@ test("binDirsFromConfig：没写 binDirs 时按 MSYS2 布局由 msys64 推导", 
   );
 });
 
-test("toolchainConfigPath：DSH_STM32_CONFIG（绝对/相对）> 主目录默认位置", () => {
-  assert.equal(toolchainConfigPath({ DSH_STM32_CONFIG: "D:/x/config.json" }), "D:/x/config.json");
-  assert.equal(toolchainConfigPath({ DSH_STM32_CONFIG: "sub/config.json", USERPROFILE: "D:/home/u" }), "D:/home/u/sub/config.json");
-  assert.equal(toolchainConfigPath({ USERPROFILE: "D:/home/u" }), "D:/home/u/.dsh-stm32/config.json");
+test("toolchainConfigPath：STM32_FORGE_CONFIG（绝对/相对）> 主目录默认位置", () => {
+  assert.equal(toolchainConfigPath({ STM32_FORGE_CONFIG: "D:/x/config.json" }), "D:/x/config.json");
+  assert.equal(toolchainConfigPath({ STM32_FORGE_CONFIG: "sub/config.json", USERPROFILE: "D:/home/u" }), "D:/home/u/sub/config.json");
+  assert.equal(toolchainConfigPath({ USERPROFILE: "D:/home/u" }), "D:/home/u/.stm32-forge/config.json");
 });
 
 test("updateToolchainConfig：只改给定字段，其余从原文件保留", async () => {
   const dir = tempDir("cfg-update");
   const path = join(dir, "config.json");
   try {
-    await withEnv({ DSH_STM32_CONFIG: path }, () => {
+    await withEnv({ STM32_FORGE_CONFIG: path }, () => {
       writeToolchainConfig({ ...defaultToolchainConfig(), msys64: "D:/app/msys64", packages: ["a"] }, process.env);
       const updated = updateToolchainConfig({ cubeMxRoot: "D:/app/STM32CubeMX" }, process.env);
       assert.equal(updated.ok, true, updated.error);
@@ -172,14 +172,14 @@ test("updateToolchainConfig：只改给定字段，其余从原文件保留", as
   }
 });
 
-test("DSH_STM32_NO_CONFIG=1：所有读配置的地方都当它不存在", async () => {
+test("STM32_FORGE_NO_CONFIG=1：所有读配置的地方都当它不存在", async () => {
   const dir = tempDir("cfg-disabled");
   const path = join(dir, "config.json");
   try {
-    await withEnv({ DSH_STM32_CONFIG: path }, () => {
+    await withEnv({ STM32_FORGE_CONFIG: path }, () => {
       writeToolchainConfig({ ...defaultToolchainConfig(), msys64: "D:/app/msys64" }, process.env);
     });
-    await withEnv({ DSH_STM32_CONFIG: path, DSH_STM32_NO_CONFIG: "1" }, () => {
+    await withEnv({ STM32_FORGE_CONFIG: path, STM32_FORGE_NO_CONFIG: "1" }, () => {
       const read = readToolchainConfig(process.env);
       assert.equal(read.exists, false);
       assert.equal(read.config, null);
@@ -199,9 +199,9 @@ test("resolveSearchConfig 四层优先级：显式参数 > 环境变量 > 用户
   try {
     writeToolchainConfig(
       { ...defaultToolchainConfig(), msys64: "", binDirs: ["E:/cfg/bin"], cubeMxRoot: "E:/cfg/cubemx" },
-      { DSH_STM32_CONFIG: path },
+      { STM32_FORGE_CONFIG: path },
     );
-    const base = { DSH_STM32_CONFIG: path, STM32_BIN_DIRS: undefined, STM32_CUBEMX_ROOT: undefined };
+    const base = { STM32_FORGE_CONFIG: path, STM32_BIN_DIRS: undefined, STM32_CUBEMX_ROOT: undefined };
 
     const fromConfig = resolveSearchConfig(base, {}, discovered);
     assert.deepEqual(fromConfig.binDirs, ["E:/cfg/bin"], "只有配置文件时用配置");
@@ -299,7 +299,7 @@ test("快路径：文件都在时只给主组件跑一次版本命令，其余�
   const bin = fakeBin("full", ["arm-none-eabi-gcc.exe", "cmake.exe", "ninja.exe"]);
   const fake = versionSubprocess(() => ({ stdout: "arm-none-eabi-gcc (GCC) 13.3.0" }));
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const result = await ensureToolchain(gateCtx(fake.subprocess), { capability: "build", binDirs: [bin] });
       assert.equal(result.ok, true, result.message);
       assert.deepEqual(result.missing, []);
@@ -322,7 +322,7 @@ test("快路径：文件在、但版本命令跑不通时不算齐全（审计 B
       : { stdout: "ok" },
   );
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const result = await ensureToolchain(gateCtx(fake.subprocess), { capability: "build", binDirs: [bin] });
       assert.equal(result.ok, false, "半截下载/被杀软隔离的 exe 不能被当成齐全");
       assert.deepEqual(result.missing.map((item) => item.id), ["gcc"]);
@@ -341,7 +341,7 @@ test("快路径的版本确认带 60 s 缓存：连着调两次只 spawn 一次"
   const bin = fakeBin("smoke-cache", ["openocd.exe"]);
   const fake = versionSubprocess(() => ({ stdout: "Open On-Chip Debugger 0.12.0" }));
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const request = { capability: "flash", binDirs: [bin] };
       assert.equal((await ensureToolchain(gateCtx(fake.subprocess), request)).ok, true);
       assert.equal((await ensureToolchain(gateCtx(fake.subprocess), request)).ok, true);
@@ -356,7 +356,7 @@ test("缺件且 envCheck=block：说清缺什么、为什么不能开工，missi
   const bin = tempDir("gate-empty");
   const fake = forbiddingSubprocess();
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const result = await ensureToolchain(gateCtx(fake.subprocess), { capability: "build", binDirs: [bin] });
       assert.equal(result.ok, false);
       assert.equal(result.mode, "block");
@@ -385,7 +385,7 @@ test("envCheck=warn：不拦但把警告放在最前面；off：根本不查", a
   const bin = tempDir("gate-warn");
   const fake = forbiddingSubprocess();
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const warned = await ensureToolchain(gateCtx(fake.subprocess), { capability: "flash", binDirs: [bin], envCheck: "warn" });
       assert.equal(warned.ok, false, "warn 只是不拦调用方，结论仍是'缺'");
       assert.equal(warned.mode, "warn");
@@ -409,7 +409,7 @@ test("慢路径 60 s 缓存：同一配置第二次 cacheHit=true，resetGateCac
   const bin = tempDir("gate-cache");
   const fake = forbiddingSubprocess();
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const request = { capability: "debug", binDirs: [bin] };
       const first = await ensureToolchain(gateCtx(fake.subprocess), request);
       assert.equal(first.ok, false);
@@ -435,7 +435,7 @@ test("generate 能力：CubeMX 与它自带的 java 都缺时两项一起报出�
   const cube = tempDir("gate-cubemx-root");
   const fake = forbiddingSubprocess();
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const result = await ensureToolchain(gateCtx(fake.subprocess), { capability: "generate", binDirs: [bin], cubeMxRoots: [cube] });
       assert.equal(result.ok, false);
       assert.deepEqual(result.checked, ["cubemx", "cubemx-java"]);
@@ -523,7 +523,7 @@ test("resolveToolIn：老式假 subprocess（没有 resolveExecutable）也不�
 test("没有 subprocess 服务时也只做文件检查，不炸", async () => {
   const bin = tempDir("gate-nosub");
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const result = await ensureToolchain(gateCtx(undefined), { capability: "flash", binDirs: [bin] });
       assert.equal(result.ok, false);
       assert.deepEqual(result.missing.map((item) => item.id), ["openocd"]);
@@ -542,9 +542,9 @@ test("配置里的路径本机不存在时：门禁照常工作，但把「这�
   try {
     writeToolchainConfig(
       { ...defaultToolchainConfig(), msys64: "Q:/app/msys64", binDirs: ["Q:/app/msys64/ucrt64/bin"] },
-      { DSH_STM32_CONFIG: path },
+      { STM32_FORGE_CONFIG: path },
     );
-    await withEnv({ DSH_STM32_CONFIG: path, STM32_BIN_DIRS: undefined, STM32_CUBEMX_ROOT: undefined }, async () => {
+    await withEnv({ STM32_FORGE_CONFIG: path, STM32_BIN_DIRS: undefined, STM32_CUBEMX_ROOT: undefined }, async () => {
       const fake = forbiddingSubprocess();
       const result = await ensureToolchain(gateCtx(fake.subprocess), { capability: "flash", envCheck: "off" });
       assert.equal(result.ok, true);
@@ -597,7 +597,7 @@ test("配置里的 msys64 来自别的机器（盘符不存在）时：不当安
 test("探测被取消时不写 60 s 缓存（审计 A27）", async () => {
   const bin = tempDir("gate-abort");
   try {
-    await withEnv({ DSH_STM32_NO_CONFIG: "1" }, async () => {
+    await withEnv({ STM32_FORGE_NO_CONFIG: "1" }, async () => {
       const cancelled = await ensureToolchain(gateCtx(undefined), {
         capability: "flash",
         binDirs: [bin],

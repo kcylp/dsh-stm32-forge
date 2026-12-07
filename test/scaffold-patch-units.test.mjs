@@ -22,7 +22,7 @@ import { registerDebugSession } from "../lib/tools/debug-session.js";
 import { FIXTURE_ASSETS } from "./fixtures.mjs";
 
 // 建工程（stm32_project_create）要先 ensureAssets：单测统一指到夹具，绝不读真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 /** 取工具定义：注册器会把 definition 交给 ctx.tools.register，其余服务一律返回 undefined。 */
 function captureTools(register) {
@@ -216,9 +216,9 @@ function makeFirmwarePackage(root) {
 
 test("scaffold：固件包在下载缓存里也要找得到（审计 B10：只扫 CubeMX 根会漏）", () => {
   const root = tempDir("fw-cache");
-  const before = process.env.DSH_STM32_CACHE;
+  const before = process.env.STM32_FORGE_CACHE;
   try {
-    process.env.DSH_STM32_CACHE = path.join(root, "cache");
+    process.env.STM32_FORGE_CACHE = path.join(root, "cache");
     const inCache = makeFirmwarePackage(path.join(root, "cache", "firmware", DEFAULT_FIRMWARE_PACKAGE));
     // 只给一个不存在的 CubeMX 根：能找到就证明走的是 extraDirs 这条路。
     const resolved = resolveFirmwareRoot([path.join(root, "no-cube")], DEFAULT_FIRMWARE_PACKAGE, firmwareExtraDirs());
@@ -237,8 +237,8 @@ test("scaffold：固件包在下载缓存里也要找得到（审计 B10：只�
     assert.equal(report.firmwareRoot, inCache, "工程要指到缓存里那份：" + String(report.firmwareRoot));
     assert.ok(fs.existsSync(path.join(targetDir, "Drivers", "STM32F1xx_HAL_Driver", "Src", "stm32f1xx_hal.c")));
   } finally {
-    if (before === undefined) delete process.env.DSH_STM32_CACHE;
-    else process.env.DSH_STM32_CACHE = before;
+    if (before === undefined) delete process.env.STM32_FORGE_CACHE;
+    else process.env.STM32_FORGE_CACHE = before;
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
@@ -319,7 +319,7 @@ function seedCmsisCache(root) {
     fs.writeFileSync(abs, text);
     files.push({ path: rel, bytes: Buffer.byteLength(text), url: "https://example.invalid/" + rel });
   }
-  const env = { ...process.env, DSH_STM32_CACHE: cacheRoot };
+  const env = { ...process.env, STM32_FORGE_CACHE: cacheRoot };
   upsertCacheEntry(
     {
       id: plan.id,
@@ -353,7 +353,7 @@ test("A1 覆盖备份：register 路线 overwrite=true 时，被覆盖的旧文�
   const report = await createRegisterProject({ targetDir, projectName: "blink", mcu: "STM32F103C8T6", overwrite: true, env, download: false });
   assert.equal(report.ok, true, report.message);
 
-  const backupsDir = path.join(targetDir, ".dsh-stm32", "backups");
+  const backupsDir = path.join(targetDir, ".stm32-forge", "backups");
   const stamps = fs.readdirSync(backupsDir);
   assert.equal(stamps.length, 1, "只该有一次备份目录");
   const backupDir = path.join(backupsDir, stamps[0]);
@@ -435,7 +435,7 @@ test("A1 .ioc 保护：hal 路线遇到已有同名 .ioc 时直接拒绝，一�
   assert.match(report.message, /stm32_ioc_apply/u);
   assert.match(report.message, /先自行备份或删除/u);
   assert.equal(fs.readFileSync(iocPath, "utf8"), IOC_SERIAL_WIRE);
-  assert.ok(!fs.existsSync(path.join(targetDir, ".dsh-stm32")), "拒绝时不该留下备份目录或半成品");
+  assert.ok(!fs.existsSync(path.join(targetDir, ".stm32-forge")), "拒绝时不该留下备份目录或半成品");
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -446,8 +446,8 @@ test("A5 备份失败：一个字都不写、旧文件不变、报告里带路�
   const oldMain = "/* 旧 main */\n";
   fs.mkdirSync(path.join(targetDir, "Core/Src"), { recursive: true });
   fs.writeFileSync(path.join(targetDir, "Core/Src/main.c"), oldMain);
-  // 把 .dsh-stm32 做成普通文件：备份目录 mkdir 必然 ENOTDIR，等价于"备份做不了"
-  fs.writeFileSync(path.join(targetDir, ".dsh-stm32"), "not a dir");
+  // 把 .stm32-forge 做成普通文件：备份目录 mkdir 必然 ENOTDIR，等价于"备份做不了"
+  fs.writeFileSync(path.join(targetDir, ".stm32-forge"), "not a dir");
 
   const report = await createRegisterProject({ targetDir, projectName: "blink", overwrite: true, env, download: false });
   assert.equal(report.ok, false);
@@ -549,7 +549,7 @@ test("B17 fs-longpath：复制失败的中文说明同时给出两侧路径与 2
 test("A18：回滚报告 appliedChanges 记 0 且 rolledBack=true（不再拿 1 冒充改了一处）", async () => {
   const dir = tempDir("a18");
   fs.writeFileSync(path.join(dir, "demo.ioc"), "Mcu.CPN=STM32F103C8T6\n");
-  const backupDir = path.join(dir, ".dsh-stm32", "backups", "20260101-000000-auto");
+  const backupDir = path.join(dir, ".stm32-forge", "backups", "20260101-000000-auto");
   fs.mkdirSync(backupDir, { recursive: true });
   fs.writeFileSync(path.join(backupDir, "demo.ioc"), "Mcu.CPN=STM32F103C8T6\nMcu.Restored=1\n");
 
@@ -586,13 +586,13 @@ test("A31：rawArgs 为 undefined 时四个工具给报告而不是 TypeError", 
   const savedEnv = {
     bins: process.env.STM32_BIN_DIRS,
     discover: process.env.STM32_NO_DISCOVER,
-    config: process.env.DSH_STM32_NO_CONFIG,
+    config: process.env.STM32_FORGE_NO_CONFIG,
     path: process.env.PATH,
   };
   const emptyBins = tempDir("a31-bins");
   process.env.STM32_BIN_DIRS = emptyBins;
   process.env.STM32_NO_DISCOVER = "1";
-  process.env.DSH_STM32_NO_CONFIG = "1";
+  process.env.STM32_FORGE_NO_CONFIG = "1";
   process.env.PATH = emptyBins;
   try {
     const session = await sessionTools.get("stm32_debug_session").execute(undefined, { signal: new AbortController().signal });
@@ -605,7 +605,7 @@ test("A31：rawArgs 为 undefined 时四个工具给报告而不是 TypeError", 
     };
     restore("STM32_BIN_DIRS", savedEnv.bins);
     restore("STM32_NO_DISCOVER", savedEnv.discover);
-    restore("DSH_STM32_NO_CONFIG", savedEnv.config);
+    restore("STM32_FORGE_NO_CONFIG", savedEnv.config);
     restore("PATH", savedEnv.path);
     fs.rmSync(emptyBins, { recursive: true, force: true });
   }

@@ -27,7 +27,7 @@ import { renderLedFunctions } from "../lib/engine/register-gpio.js";
 import { FIXTURE_ASSETS } from "./fixtures.mjs";
 
 // 设备事实只从资源包缓存读（内置 chip-table.json 已删）：单测统一指到夹具，绝不读真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 function tempDir(tag) {
   return mkdtempSync(join(tmpdir(), "dsh-stm32-" + tag + "-"));
@@ -125,14 +125,14 @@ function fakeFetch(options = {}) {
   return impl;
 }
 
-test("缓存根目录：DSH_STM32_CACHE 优先，支持 ~ 展开，其次 LOCALAPPDATA", () => {
+test("缓存根目录：STM32_FORGE_CACHE 优先，支持 ~ 展开，其次 LOCALAPPDATA", () => {
   const home = "C:\\Users\\tester";
-  const withOverride = cacheRootInfo({ DSH_STM32_CACHE: "D:/tmp/my-cache", USERPROFILE: home });
-  assert.equal(withOverride.origin, "DSH_STM32_CACHE");
+  const withOverride = cacheRootInfo({ STM32_FORGE_CACHE: "D:/tmp/my-cache", USERPROFILE: home });
+  assert.equal(withOverride.origin, "STM32_FORGE_CACHE");
   assert.equal(withOverride.root, "D:\\tmp\\my-cache".replace(/\\/g, "\\"));
   assert.equal(withOverride.indexPath.endsWith("index.json"), true);
 
-  const withHome = cacheRootInfo({ DSH_STM32_CACHE: "~/cache-here", USERPROFILE: home });
+  const withHome = cacheRootInfo({ STM32_FORGE_CACHE: "~/cache-here", USERPROFILE: home });
   assert.equal(withHome.root.startsWith(home), true);
 
   const localApp = cacheRootInfo({ LOCALAPPDATA: "C:\\Users\\tester\\AppData\\Local", USERPROFILE: home });
@@ -142,7 +142,7 @@ test("缓存根目录：DSH_STM32_CACHE 优先，支持 ~ 展开，其次 LOCALA
 
 test("缓存索引：文件不存在当空索引，坏 JSON 不抛异常而是给一条中文错误", () => {
   const root = tempDir("cache-index");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   try {
     const missing = readCacheIndex(env);
     assert.equal(missing.error, null);
@@ -160,7 +160,7 @@ test("缓存索引：文件不存在当空索引，坏 JSON 不抛异常而是�
 
 test("缓存条目：upsert 覆盖同 id，checkCacheEntry 能报出缺文件与大小不符", () => {
   const root = tempDir("cache-entry");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   const entryDir = join(root, "F1", "demo");
   try {
     mkdirSync(entryDir, { recursive: true });
@@ -206,7 +206,7 @@ test("缓存条目：upsert 覆盖同 id，checkCacheEntry 能报出缺文件与
 
 test("缓存索引：坏 JSON 时 upsert 先备份成 index.json.broken-*，新索引只含新条目", () => {
   const root = tempDir("cache-broken");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   const brokenText = "{ this is not json";
   try {
     writeFileSync(join(root, "index.json"), brokenText, "utf8");
@@ -240,7 +240,7 @@ test("缓存索引：坏 JSON 时 upsert 先备份成 index.json.broken-*，新�
 
 test("缓存索引：换索引失败时旧索引逐字节不变、抛可识别的错、不留临时文件", () => {
   const root = tempDir("cache-write-fail");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   const kept = {
     id: "cmsis:F1:keep",
     kind: "cmsis",
@@ -591,7 +591,7 @@ test("寄存器模板：补的 8 族（H5/H7/L4+/L5/U3/U5/WBA/WL）清单与按�
 test("ensureCmsisTemplate：缓存空且被要求不联网时，明说没下载而不是装作成功", async () => {
   const root = tempDir("ensure-offline");
   try {
-    const result = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env: { DSH_STM32_CACHE: root }, download: false });
+    const result = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env: { STM32_FORGE_CACHE: root }, download: false });
     assert.equal(result.ok, false);
     assert.equal(result.error, "not-cached");
     assert.match(result.message, /缓存/u);
@@ -603,7 +603,7 @@ test("ensureCmsisTemplate：缓存空且被要求不联网时，明说没下载�
 
 test("ensureCmsisTemplate：下载成功写索引，第二次直接命中缓存（不再发请求）", async () => {
   const root = tempDir("ensure-online");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   try {
     const first = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch(), hashes: contentHashes() });
     assert.equal(first.ok, true, first.message);
@@ -640,7 +640,7 @@ test("ensureCmsisTemplate：下载成功写索引，第二次直接命中缓存�
 test("createRegisterProject：生成的工程是齐的（CMakeLists / main.c / Drivers / 启动文件）", async () => {
   const root = tempDir("register-proj");
   const targetDir = join(root, "reg");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   try {
     const report = await createRegisterProject({ targetDir, projectName: "reg", mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch(), hashes: contentHashes() });
     assert.equal(report.ok, true);
@@ -700,7 +700,7 @@ test("createRegisterProject：生成的工程是齐的（CMakeLists / main.c / D
     const second = await createRegisterProject({ targetDir, projectName: "reg", mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch(), hashes: contentHashes(), overwrite: true });
     assert.equal(second.ok, true);
     assert.equal(second.cacheHit, true);
-    assert.equal(readFileSync(join(env.DSH_STM32_CACHE, "F1", "103xb", "THIRD_PARTY_NOTICES.md"), "utf8").length > 0, true);
+    assert.equal(readFileSync(join(env.STM32_FORGE_CACHE, "F1", "103xb", "THIRD_PARTY_NOTICES.md"), "utf8").length > 0, true);
 
     // 认不出的芯片（这里 WB55：双核族，内置资源还没收 device/wb/chips.json）：拒绝，而不是编一个启动文件。
     // H5 从 0.1.5 起已经支持了（见上面 8 族清单用例），不能再用 H5 当"不支持的族"的例子。
@@ -757,7 +757,7 @@ test("checkCacheEntry：同样大小、内容被换掉也要判出来（A38 sha2
 
 test("mpu_armv7.h 用 ARM 原版守卫 ARM_MPU_ARMV7_H，不再是 __MPU_（寄存器路线必下载失败的根因）", async () => {
   const root = tempDir("mpu");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   // 上游 V5.0.4 的真实开头：守卫没有前导下划线，旧 markers [__CMSIS,__CORE_,__MPU_] 一个都不命中。
   // hashes 注入的是这批假内容的真实哈希（mpu 用 upstream 的、其余用 payloadFor 的）。
   const upstream = "#ifndef ARM_MPU_ARMV7_H\n#define ARM_MPU_ARMV7_H\n" + "/* MPU */\n".repeat(80);
@@ -807,7 +807,7 @@ test("fetchOne：字节数够但内容特征不对，换源而不是落盘（A32
 
 test("sha256 校验（0a）：哈希对不上时拒绝落盘，错误信息带期望与实际", async () => {
   const root = tempDir("sha");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   const result = await ensureCmsisTemplate({
     mcu: "STM32F103C8T6",
     env,
@@ -825,14 +825,14 @@ test("sha256 校验（0a）：哈希对不上时拒绝落盘，错误信息带�
 
 test("sha256 校验（0a）：期望哈希正确时全部落盘（与上面的 contentHashes 注入等价）", async () => {
   const root = tempDir("sha-ok");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   const result = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch(), hashes: contentHashes() });
   assert.equal(result.ok, true, result.message);
 });
 
 test("ensureCmsisTemplate：下载失败不把并发方在读的目录直接抽走，并说清半截目录去哪了（A24）", async () => {
   const root = tempDir("stale-dir");
-  const env = { DSH_STM32_CACHE: root };
+  const env = { STM32_FORGE_CACHE: root };
   try {
     const result = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch({ handler: () => new Response("nope", { status: 404 }) }) });
     assert.equal(result.ok, false);
@@ -845,8 +845,8 @@ test("ensureCmsisTemplate：下载失败不把并发方在读的目录直接抽�
 
 test("stm32_cache：不认识的 action 不再等于清空缓存；清空要 confirm（A8）", async () => {
   const root = tempDir("cache-actions");
-  const saved = process.env.DSH_STM32_CACHE;
-  process.env.DSH_STM32_CACHE = root;
+  const saved = process.env.STM32_FORGE_CACHE;
+  process.env.STM32_FORGE_CACHE = root;
   const entryDir = join(root, "cmsis", "F1", "x");
   try {
     mkdirSync(entryDir, { recursive: true });
@@ -878,8 +878,8 @@ test("stm32_cache：不认识的 action 不再等于清空缓存；清空要 con
     assert.equal(readCacheIndex(process.env).index.entries.length, 0);
     assert.equal(existsSync(entryDir), false);
   } finally {
-    if (saved === undefined) delete process.env.DSH_STM32_CACHE;
-    else process.env.DSH_STM32_CACHE = saved;
+    if (saved === undefined) delete process.env.STM32_FORGE_CACHE;
+    else process.env.STM32_FORGE_CACHE = saved;
     rmSync(root, { recursive: true, force: true });
   }
 });
@@ -913,7 +913,7 @@ test("fetchOne：校验失败（sha256 / markers / 体量 / 网页）时必须�
 
 test("createRegisterProject：F1 全系三种 line 各自的链接脚本 / 时钟 / 启动文件（不需要 CubeMX）", async () => {
   const root = tempDir("register-family");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   const cases = [
     {
       mcu: "STM32F100VBT6",
@@ -1005,7 +1005,7 @@ test("createRegisterProject：F1 全系三种 line 各自的链接脚本 / 时�
 
 test("sha256 负向（0a）：14 个启动文件里改一个字节，必须拒绝落盘并报期望/实际", async () => {
   const root = tempDir("sha-flip");
-  const env = { DSH_STM32_CACHE: join(root, "cache") };
+  const env = { STM32_FORGE_CACHE: join(root, "cache") };
   const startup = "startup_stm32f101xb.s";
   const startupPath = "Drivers/CMSIS/Device/ST/STM32F1xx/Source/Templates/gcc/" + startup;
   const expected = contentHashes({ [startupPath]: hashOf(payloadFor(startup)) });
@@ -1033,8 +1033,8 @@ test("sha256 负向（0a）：14 个启动文件里改一个字节，必须拒�
 
 test("缓存 id 泛化：0.1 的 cmsis:F1:startup_stm32f103xb 老条目仍能命中与删除", async () => {
   const root = tempDir("legacy-id");
-  const env = { DSH_STM32_CACHE: root };
-  const saved = process.env.DSH_STM32_CACHE;
+  const env = { STM32_FORGE_CACHE: root };
+  const saved = process.env.STM32_FORGE_CACHE;
   try {
     const first = await ensureCmsisTemplate({ mcu: "STM32F103C8T6", env, fetchImpl: fakeFetch(), hashes: contentHashes() });
     assert.equal(first.ok, true, first.message);
@@ -1052,7 +1052,7 @@ test("缓存 id 泛化：0.1 的 cmsis:F1:startup_stm32f103xb 老条目仍能命
     assert.equal(second.ok, true, second.message);
     assert.equal(second.cacheHit, true, "老 id 缓存要当命中，不能重下 10 MB");
 
-    process.env.DSH_STM32_CACHE = root;
+    process.env.STM32_FORGE_CACHE = root;
     const tool = cacheTool();
     const exec = { signal: new AbortController().signal };
 
@@ -1070,8 +1070,8 @@ test("缓存 id 泛化：0.1 的 cmsis:F1:startup_stm32f103xb 老条目仍能命
     assert.equal(readCacheIndex(env).index.entries.length, 0);
     assert.equal(existsSync(join(root, "F1", "103xb")), false);
   } finally {
-    if (saved === undefined) delete process.env.DSH_STM32_CACHE;
-    else process.env.DSH_STM32_CACHE = saved;
+    if (saved === undefined) delete process.env.STM32_FORGE_CACHE;
+    else process.env.STM32_FORGE_CACHE = saved;
     rmSync(root, { recursive: true, force: true });
   }
 });

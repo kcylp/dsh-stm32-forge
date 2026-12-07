@@ -26,10 +26,10 @@ import {
 const key = (path) => path.replace(/\\/gu, "/").toLowerCase();
 
 /**
- * 这几条断言讲的是"没有任何点名来源时吃什么"。本机真装过以后 ~/.dsh-stm32/config.json 是存在的，
+ * 这几条断言讲的是"没有任何点名来源时吃什么"。本机真装过以后 ~/.stm32-forge/config.json 是存在的，
  * 那是更高一层（配置 > 默认），所以这里必须把配置层关掉——否则测试结果取决于"开发机装没装过"。
  */
-const cleanEnv = (extra = {}) => ({ DSH_STM32_NO_CONFIG: "1", ...extra });
+const cleanEnv = (extra = {}) => ({ STM32_FORGE_NO_CONFIG: "1", ...extra });
 
 /** 假文件系统：files 是"存在的文件"，dirs 是"目录 → 直接子目录"，其余由参数给出。 */
 function fakeProbe({ files = [], dirs = {}, registry = [], installer = [], drives = [], user = [] } = {}) {
@@ -180,7 +180,7 @@ test("默认候选只含任何 Windows 机器上可能存在的路径（插件�
 
 test("searchConfigWarnings：点名了但本机不存在的目录要报出来（只报，不改配置）", () => {
   const warnings = searchConfigWarnings(
-    { DSH_STM32_NO_CONFIG: "1", STM32_BIN_DIRS: "E:/real/bin;E:/gone/bin", STM32_CUBEMX_ROOT: "E:/cube" },
+    { STM32_FORGE_NO_CONFIG: "1", STM32_BIN_DIRS: "E:/real/bin;E:/gone/bin", STM32_CUBEMX_ROOT: "E:/cube" },
     (path) => path === "E:/real/bin",
   );
   assert.deepEqual(warnings.map((item) => item.path), ["E:/gone/bin", "E:/cube"]);
@@ -189,7 +189,7 @@ test("searchConfigWarnings：点名了但本机不存在的目录要报出来（
   assert.match(warnings[0].message, /STM32_BIN_DIRS/u);
 
   assert.deepEqual(
-    searchConfigWarnings({ DSH_STM32_NO_CONFIG: "1", STM32_BIN_DIRS: "E:/real/bin" }, (path) => path === "E:/real/bin"),
+    searchConfigWarnings({ STM32_FORGE_NO_CONFIG: "1", STM32_BIN_DIRS: "E:/real/bin" }, (path) => path === "E:/real/bin"),
     [],
     "存在的目录不该报",
   );

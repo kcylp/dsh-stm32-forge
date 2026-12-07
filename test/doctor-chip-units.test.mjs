@@ -23,7 +23,7 @@ import {
 import { FIXTURE_ASSETS } from "./fixtures.mjs";
 
 // 设备事实只从资源包缓存读（内置引脚表已删）：单测统一指到夹具，绝不读真实 home 缓存。
-process.env.DSH_STM32_ASSETS = FIXTURE_ASSETS;
+process.env.STM32_FORGE_ASSETS = FIXTURE_ASSETS;
 
 const TEMPLATES = fileURLToPath(new URL("../templates/scaffold/", import.meta.url));
 
