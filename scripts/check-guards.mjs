@@ -9,6 +9,7 @@
 //   node scripts/check-guards.mjs           检查
 //   node scripts/check-guards.mjs --update  按当前状态重写基线（只在真的拆完文件后用）
 
+import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -92,13 +93,35 @@ for (const [path, limit] of Object.entries(baseline.files)) {
   }
 }
 
+// 发行包体积：npm pack 的**压缩后**大小才是用户真正下载的量（assets 是文本头文件，压缩比很高）。
+function packedSizeMB() {
+  const result = spawnSync("npm", ["pack", "--dry-run", "--json"], { encoding: "utf8", shell: process.platform === "win32" });
+  if (result.status !== 0 || result.stdout.trim() === "") {
+    console.log("packed size: 取不到（npm pack 失败，可能是离线），跳过这项检查");
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(result.stdout);
+    const size = Array.isArray(parsed) ? parsed[0]?.size : undefined;
+    return typeof size === "number" ? size / (1024 * 1024) : null;
+  } catch {
+    return null;
+  }
+}
+
 const assetsMB = dirSizeMB("assets");
 if (assetsMB > baseline.assetsMaxMB) {
   problems.push(`assets/ 现在 ${assetsMB.toFixed(2)} MB > 预算 ${String(baseline.assetsMaxMB)} MB`);
 }
+const packedMB = packedSizeMB();
+const packedMaxMB = typeof baseline.packedMaxMB === "number" ? baseline.packedMaxMB : 5;
+if (packedMB !== null && packedMB > packedMaxMB) {
+  problems.push(`发行包（npm pack 压缩后）${packedMB.toFixed(2)} MB > 预算 ${String(packedMaxMB)} MB`);
+}
 
 const libMB = dirSizeMB("lib");
 console.log(`加载体积：assets ${assetsMB.toFixed(2)} MB（预算 ${String(baseline.assetsMaxMB)} MB）/ lib ${libMB.toFixed(2)} MB`);
+if (packedMB !== null) console.log(`发行包体积：${packedMB.toFixed(2)} MB（预算 ${String(packedMaxMB)} MB，npm pack 压缩后）`);
 console.log(`超 ${String(TARGET_LINES)} 行的文件：${overTarget.length === 0 ? "无" : overTarget.map((file) => `${file.path}(${String(file.lines)})`).join("、")}`);
 
 if (problems.length > 0) {

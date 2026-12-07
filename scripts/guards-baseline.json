@@ -6,5 +6,6 @@
     "src/engine/web-api.ts": 1577
   },
   "assetsMaxMB": 13,
+  "packedMaxMB": 5,
   "note": "目标 ≤1500 行；这张表只许变小。生成于 2026-12-06"
 }

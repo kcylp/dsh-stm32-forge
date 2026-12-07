@@ -93,7 +93,7 @@ node lib/cli/main.js flash  --dir D:\work\blink
 
 ## 状态
 
-`v0.5.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1208 pass / 0 fail`。
+`v0.5.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1217 pass / 0 fail`。
 
 v0.5.0 完成**身份上的收尾**：数据目录 `~/.stm32-forge`（旧 `~/.dsh-stm32` 自动改名一次）、环境变量 `STM32_FORGE_*`（旧 `DSH_STM32_*` 在入口处自动映射，一个不丢）、CI 加两道护栏（单文件行数棘轮、assets 体积预算）。v0.4.1 补上**源码编码的最后一公里与体积差**：UTF-16LE 源文件可读可写（BOM 与中文注释字节不变）、UTF-16BE 只读且明确拒绝写回、`stm32_build` 每次成功后记一次体积快照并在 notes 里给「Flash +200 B（+20.00%），RAM -20 B」。v0.4.0 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）吸收了**工程事实与可读性**：
 
@@ -103,7 +103,9 @@ v0.5.0 完成**身份上的收尾**：数据目录 `~/.stm32-forge`（旧 `~/.ds
 
 v0.3.x：Keil `UV4` 构建与 J-Link 烧录后端；符号表与结构化调试观测量（`stm32_symbols` / `memory` / `disasm` / `stack` / `breakpoint`）。
 
-下一步：v0.5 做标识符换血（`DSH_STM32_*` → `STM32_FORGE_*`、`~/.dsh-stm32` → `~/.stm32-forge`）、包体压到 5 MB 以内、单文件 ≤1500 行。见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+**体积**：`npm pack` 压缩后 **2.01 MB**（用户实际下载量，护栏上限 5 MB），解包 15.4 MB —— 其中 `assets/` 12.48 MB 是**有意随包**的（SVD / CMSIS 头 / 启动文件 / 链接脚本），换来装完**离线可用**；再往下压就得改成运行时下载，代价是离线机器首次使用不可用，列为 v0.6 的可选发行形态。单文件 ≤1500 行用 CI 棘轮锁住（当前 4 个历史文件，只许变小）。
+
+后续可选项（不是待修的缺陷）见 [docs/ROADMAP.md](docs/ROADMAP.md)：可选「瘦身发行版」、把 4 个历史大文件拆开。
 ## 许可证
 
 Apache-2.0。上游归属与随包第三方素材见 [NOTICE](NOTICE)。
