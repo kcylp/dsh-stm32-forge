@@ -32,7 +32,7 @@ function collectHeadings(text) {
       continue;
     }
     if (inFence) continue;
-    const match = /^(#{1,2})\s+(.+)$/u.exec(line);
+    const match = /^(#{1,3})\s+(.+)$/u.exec(line);
     if (match === null) continue;
     const title = match[2].trim().replace(/\s*#+\s*$/u, "");
     if (title === "目录") continue;

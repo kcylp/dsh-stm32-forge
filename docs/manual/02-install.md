@@ -28,14 +28,14 @@ echo $env:DSH_PROFILE
 ### 3.2.2 安装（从 GitHub，可指定版本）
 
 ```powershell
-dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.1
+dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.2
 ```
 
 预期输出（最后几行）：
 
 ```
 dependencies:
-+ dsh-stm32-forge github:kcylp/dsh-stm32-forge#v1.0.1
++ dsh-stm32-forge github:kcylp/dsh-stm32-forge#v1.0.2
 Done in 17.4s using pnpm v11.15.1
 ```
 
@@ -284,7 +284,7 @@ node -e "import('dsh-stm32-forge/mcp').then(m=>{const h=m.createToolHost({});con
 
 ```powershell
 # 升级/降级到指定版本
-dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.1
+dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.2
 
 # 卸载
 dsh plugin --profile web remove dsh-stm32-forge
@@ -297,7 +297,7 @@ dsh plugin --profile web remove dsh-stm32-forge
 ```powershell
 cd D:\work\dsh-stm32-forge
 git fetch --tags
-git checkout v1.0.1
+git checkout v1.0.2
 ```
 
 `lib/` 随仓库切换，不需要重新构建。

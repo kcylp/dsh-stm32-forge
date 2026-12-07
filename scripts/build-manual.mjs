@@ -96,44 +96,73 @@ function collectHeadings(text) {
 
 const headings = sources.flatMap((source) => collectHeadings(source.text));
 
-// 目录前插一个真正的分页符（原生 OOXML）：标题页归标题页，目录从第 2 页开始
-const tocLines = [
+// 目录：占位段落 @@TOC@@，真目录由 scripts/docx-typography.ps1 按 build/toc.json
+// 生成 OOXML 段落（右对齐点线引导 + 悬挂缩进 + 三级编号），这样长标题换行不会错位。
+// 占位段落用原生 OOXML 写，避免 pandoc 把 @@TOC@@ 拆成多个 run（它会在 @ 处断词）
+const toc = [
   "```{=openxml}",
   '<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
   "```",
   "",
   "# 目录",
   "",
-  "| 章节 | 页码 |",
-  "|---|---|",
-];
-for (const heading of headings) {
-  const page = pages[heading.title];
-  const label = heading.level === 1 ? heading.title : `　　${heading.title}`;
-  tocLines.push(`| ${label.replace(/\|/gu, "\\|")} | ${page === undefined ? "0" : String(page)} |`);
-}
-tocLines.push("", `全书共 ${String(headings.filter((h) => h.level === 1).length)} 章；PDF 侧边栏的书签可跳到三级标题。`);
-const toc = tocLines.join("\n");
+  "```{=openxml}",
+  '<w:p><w:r><w:t>@@TOC@@</w:t></w:r></w:p>',
+  "```",
+].join("\n");
 
 /* ---------------------------------------------------------------- 合并 */
 
-const parts = [];
-for (const source of sources) {
-  let text = source.text;
-  if (text.includes(TOC_MARK)) text = text.replace(TOC_MARK, toc);
-  if (text.includes("<!--TOOLS_TABLE-->")) text = text.replace("<!--TOOLS_TABLE-->", toolsTable);
-  parts.push(text);
-}
-const markdown = `${parts.join("\n\n")}\n`;
-writeFileSync(OUT_MD, markdown, "utf8");
-console.log(`已合并 ${String(chapters.length)} 个章节 → ${OUT_MD}；目录条目 ${String(headings.length)} 条（页码来源：${pagesFile === "" ? "占位 0" : pagesFile}）`);
+// 两个变体：pandoc 用（目录是原生 OOXML 占位，供 docx-toc.mjs 生成点线目录）、
+// 仓库里给人读的（目录是带锚点的 Markdown 列表）
+const tocForDocx = [
+  "```{=openxml}",
+  '<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
+  "```",
+  "",
+  "# 目录",
+  "",
+  "```{=openxml}",
+  '<w:p><w:r><w:t>@@TOC@@</w:t></w:r></w:p>',
+  "```",
+].join("\n");
 
+const tocEntries = JSON.parse(readFileSync("build/toc.json", "utf8"));
+const slug = (title) =>
+  title
+    .trim()
+    .toLowerCase()
+    .replace(/[`*]/gu, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/gu, "-");
+const tocForRepo = ["# 目录", "", ...tocEntries.map((entry) => {
+  const indent = entry.level === 1 ? "" : entry.level === 2 ? "  " : "    ";
+  return `${indent}- [${entry.title}](#${slug(entry.title)})`;
+})].join("\n");
+
+function assemble(tocText) {
+  return sources
+    .map((source) => {
+      let text = source.text;
+      if (text.includes(TOC_MARK)) text = text.replace(TOC_MARK, tocText);
+      if (text.includes("<!--TOOLS_TABLE-->")) text = text.replace("<!--TOOLS_TABLE-->", toolsTable);
+      return text;
+    })
+    .join("\n\n");
+}
+
+const pandocMarkdown = `${assemble(tocForDocx)}\n`;
+writeFileSync("build/manual-for-pandoc.md", pandocMarkdown, "utf8");
+
+const repoMarkdown = `${assemble(tocForRepo)}\n`;
+writeFileSync(OUT_MD, repoMarkdown, "utf8");
+console.log(`已合并 ${String(chapters.length)} 个章节；Markdown 目录 ${String(tocEntries.length)} 条 → ${OUT_MD}；pandoc 源 build/manual-for-pandoc.md（页码来源：${pagesFile === "" ? "占位 0" : pagesFile}）`);
 /* ---------------------------------------------------------------- docx */
 
 mkdirSync("build", { recursive: true });
 execFileSync(
   "pandoc",
-  [OUT_MD, "-o", OUT_DOCX, "--from=markdown+raw_attribute", "--resource-path=docs", "-V", "pagetitle=STM32 Forge 使用手册"],
+  ["build/manual-for-pandoc.md", "-o", OUT_DOCX, "--from=markdown+raw_attribute", "--resource-path=docs", "-V", "pagetitle=STM32 Forge 使用手册"],
   { stdio: "inherit" },
 );
 console.log(`已生成 ${OUT_DOCX}`);

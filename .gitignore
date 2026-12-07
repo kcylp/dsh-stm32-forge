@@ -27,3 +27,6 @@ desktop.ini
 # 手册构建中间产物（docx / 分页 PDF）
 build/
 
+# 旧版固定名 PDF（被外部视角占用，改为版本名归档；stable 下载走 Release 附件）
+docs/pdf/STM32-Forge-Manual.pdf
+

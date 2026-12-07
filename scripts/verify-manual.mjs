@@ -37,7 +37,7 @@ const mismatches = [];
 let checked = 0;
 for (let page = 2; page <= tocEnd; page += 1) {
   for (const line of texts[page - 1].split(/\r?\n/u)) {
-    const match = /^\s*(.+?)\s{2,}(\d{1,3})\s*$/u.exec(line);
+    const match = /^\s*(.+?)[\s.．…]{2,}(\d{1,3})\s*$/u.exec(line);
     if (match === null) continue;
     const label = normalize(match[1]);
     if (label === "章节" || label === "") continue;

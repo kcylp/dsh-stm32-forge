@@ -142,7 +142,7 @@ stm32forge build --dir . --set background=false --set backend=keil
 三层：调用参数 `binDirs` > 环境变量 `STM32_BIN_DIRS` > `~/.stm32-forge/config.json` 的 `binDirs`/`msys64`。
 
 **Q15：怎么升级/回滚？**
-升级：`dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.1`（改 tag 即降级）；升级后完全重启宿主。
+升级：`dsh plugin --profile web add github:kcylp/dsh-stm32-forge#v1.0.2`（改 tag 即降级）；升级后完全重启宿主。
 
 **Q16：证据文件会不会越积越多？**
 默认留 7 天 / 20 个会话，自动清理；`STM32_FORGE_EVIDENCE_KEEP_DAYS=0` 可关闭清理。
