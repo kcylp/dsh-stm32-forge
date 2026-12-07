@@ -5,7 +5,7 @@
 > A **merged, refactored** work of three upstream plugins — not a thin wrapper: source carried over, restructured, deduplicated, and backed with assertions.
 > Attribution and licenses are listed file by file in [NOTICE](NOTICE). Main license: Apache-2.0.
 
-[中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog and non-goals](CHANGELOG.md) · [Migration](docs/MIGRATION.md)
+[中文说明](README.md) · **[Install guide](docs/INSTALL.md)** · **[Usage manual](docs/USAGE.md)** · **[Tool reference](docs/TOOLS.md)** · [MCP setup](docs/MCP.md) · [Architecture](docs/ARCHITECTURE.md) · [Migration](docs/MIGRATION.md) · [Changelog](CHANGELOG.md)
 
 ## Why another one
 

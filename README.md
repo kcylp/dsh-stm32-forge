@@ -11,7 +11,7 @@
 > Fork 自三个上游的**合并重构版**，不是薄包装：源码级吸收后重写、去重、补断言。
 > 出处与许可证逐项列在 [NOTICE](NOTICE)。主许可 Apache-2.0。
 
-[English](README_EN.md) · [**安装说明**](docs/INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [MCP 接入](docs/MCP.md) · [变更与"不做什么"](CHANGELOG.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md)
+**文档索引**：[安装与部署手册](docs/INSTALL.md)（手把手，含四种安装方式与排错） · [**使用手册**](docs/USAGE.md)（空目录 → 灯在闪，逐专题讲透） · [工具参考](docs/TOOLS.md)（43 个工具，参数由 schema 生成） · [MCP 接入](docs/MCP.md) · [架构](docs/ARCHITECTURE.md) · [迁移指南](docs/MIGRATION.md) · [路线图](docs/ROADMAP.md) · [变更与「不做什么」](CHANGELOG.md) · [English](README_EN.md)
 
 ---
 
@@ -93,7 +93,9 @@ node lib/cli/main.js flash  --dir D:\work\blink
 
 ## 状态
 
-`v0.5.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1217 pass / 0 fail`。
+v1.0.0 是一次**文档发布**：把安装、使用、工具参考三份手册写全（手把手、可照抄、每一步都有「应该看到什么」），并清理掉历史版本 tag，仓库只保留当前版本。功能面与 v0.5.1 一致，没有行为变更。
+
+`v1.0.0`：**43 个工具、三个入口、全部自验证** —— DSH 原生（工具 / 7 命令 / SKILL / 调试台）、MCP stdio（与 DSH 同源同参）、CLI。离线用例 `1217 pass / 0 fail`。
 
 v0.5.0 完成**身份上的收尾**：数据目录 `~/.stm32-forge`（旧 `~/.dsh-stm32` 自动改名一次）、环境变量 `STM32_FORGE_*`（旧 `DSH_STM32_*` 在入口处自动映射，一个不丢）、CI 加两道护栏（单文件行数棘轮、assets 体积预算）。v0.4.1 补上**源码编码的最后一公里与体积差**：UTF-16LE 源文件可读可写（BOM 与中文注释字节不变）、UTF-16BE 只读且明确拒绝写回、`stm32_build` 每次成功后记一次体积快照并在 notes 里给「Flash +200 B（+20.00%），RAM -20 B」。v0.4.0 从 `Airls-bubble/dsh-plugin-stm32-workbench`（MIT）吸收了**工程事实与可读性**：
 
